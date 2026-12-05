@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My minimal website</title>
+    <style>
+        body {
+            font-family: "DejaVu Sans Mono", "Courier New", monospace;
+            line-height: 1.6;
+            color: #00FF00;
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #000000;
+        }
+        header {
+            border-bottom: 1px solid #00FF00;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+        }
+        h1 { margin: 0 0 8px 0; }
+        nav a {
+            color: #00FF00;
+            text-decoration: none;
+            margin-right: 16px;
+            border: 1px solid #00FF00;
+            padding: 4px 10px;
+            display: inline-block;
+            cursor: pointer;
+        }
+        nav a:hover, nav a.active {
+            background-color: #00FF00;
+            color: #000000;
+        }
+        main a { color: #00FF00; }
+        main a:hover { background-color: #00FF00; color: #000000; }
+        footer {
+            border-top: 1px solid #00FF00;
+            margin-top: 32px;
+            padding-top: 12px;
+            font-size: 0.9em;
+        }
+        .pagina { display: none; }
+        .pagina.attiva { display: block; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>GIANFI</h1>
+        <nav>
+            <a onclick="mostra('HOME', this)" class="active">HOME</a>
+            <a onclick="mostra('ABOUT', this)">ABOUT</a>
+            <a onclick="mostra('CONTACTS', this)">CONTACT ME</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="HOME" class="pagina attiva">
+            <p>Welcome to my website. Choose a page from the menu above.</p>
+            <p>This is a static site made with just HTML and CSS, published on GitHub Pages.</p>
+        </section>
+
+        <section id="ABOUT" class="pagina">
+            <p>Hi! Here you can tell something about yourself: who you are, what you do, your interests.</p>
+            <p>This is a separate section, shown without reloading the page.</p>
+        </section>
+
+        <section id="CONTACTS" class="pagina">
+            <p>You can write to me at: <a href="mailto:youremailaddress@example.com">mailto:youremailaddress@example.com</a></p>
+            <p>Or find me on social media (add your links here).</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 My Website</p>
+    </footer>
+
+    <script>
+        function mostra(id, link) {
+            document.querySelectorAll('.pagina').forEach(p => p.classList.remove('attiva'));
+            document.getElementById(id).classList.add('attiva');
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            link.classList.add('active');
+        }
+    </script>
+</body>
+</html>
