@@ -238,7 +238,7 @@
 
         // --- AES-256-GCM tool ---
         (function () {
-            const scope = document.getElementById('ENCRYPT');
+            const scope = document.getElementById('AES');   // <-- corretto da 'ENCRYPT' a 'AES'
             const plaintextEl = scope.querySelector('#aes-plaintext');
             const ciphertextEl = scope.querySelector('#aes-ciphertext');
             const passwordEl = scope.querySelector('#aes-password');
