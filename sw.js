@@ -1,4 +1,4 @@
-const CACHE = 'gianfi-qr-v1';
+const CACHE = 'gianfi-qr-v2';
 
 // Only same-origin assets go in the precache list.
 // CDN assets (qrcode-generator, jsQR, fonts) are cached at runtime.
