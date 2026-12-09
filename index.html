@@ -25,7 +25,6 @@
             --magenta:     #bc8cff;
             --orange:      #f0883e;
             --border:      #30363d;
-            --border-hi:   #444c56;
         }
 
         body {
@@ -42,15 +41,9 @@
                 radial-gradient(circle at 90% 100%, rgba(188, 140, 255, 0.06) 0%, transparent 40%);
         }
 
-        .wrap {
-            max-width: 820px;
-            margin: 0 auto;
-        }
+        .wrap { max-width: 820px; margin: 0 auto; }
 
-        /* ---------- HEADER ---------- */
-        header {
-            margin-bottom: 28px;
-        }
+        header { margin-bottom: 28px; }
 
         .site-title {
             font-family: "JetBrains Mono", monospace;
@@ -70,7 +63,6 @@
             margin: 0 0 22px 0;
         }
 
-        /* ---------- NAV ---------- */
         nav {
             display: flex;
             flex-wrap: wrap;
@@ -95,20 +87,9 @@
             transition: color 0.15s, background 0.15s, border-color 0.15s;
         }
 
-        nav a:hover {
-            color: var(--text);
-            background: var(--surface);
-            border-color: var(--border);
-        }
+        nav a:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+        nav a.active { color: var(--green); background: var(--surface); border-color: var(--green); box-shadow: 0 0 12px var(--green-glow); }
 
-        nav a.active {
-            color: var(--green);
-            background: var(--surface);
-            border-color: var(--green);
-            box-shadow: 0 0 12px var(--green-glow);
-        }
-
-        /* ---------- MAIN PANEL ---------- */
         main {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -141,31 +122,20 @@
             border: 1px solid;
         }
 
-        .badge.sym    { color: var(--green);   border-color: var(--green);   background: rgba(63, 185, 80, 0.08); }
-        .badge.asym   { color: var(--cyan);    border-color: var(--cyan);    background: rgba(88, 166, 255, 0.08); }
-        .badge.pqc    { color: var(--magenta); border-color: var(--magenta); background: rgba(188, 140, 255, 0.08); }
+        .badge.sym  { color: var(--green);   border-color: var(--green);   background: rgba(63, 185, 80, 0.08); }
+        .badge.asym { color: var(--cyan);    border-color: var(--cyan);    background: rgba(88, 166, 255, 0.08); }
+        .badge.pqc  { color: var(--magenta); border-color: var(--magenta); background: rgba(188, 140, 255, 0.08); }
 
         h2 + p, h2 + ul { margin-top: 16px; }
 
-        p, li {
-            font-family: "Inter", sans-serif;
-            font-size: 14.5px;
-            color: var(--text);
-        }
-
+        p, li { font-family: "Inter", sans-serif; font-size: 14.5px; color: var(--text); }
         p { margin: 0 0 14px 0; }
 
-        main a {
-            color: var(--cyan);
-            text-decoration: none;
-            border-bottom: 1px dashed transparent;
-            transition: border-color 0.15s;
-        }
+        main a { color: var(--cyan); text-decoration: none; border-bottom: 1px dashed transparent; transition: border-color 0.15s; }
         main a:hover { border-bottom-color: var(--cyan); }
 
         ul { padding-left: 1.4em; margin: 0 0 16px 0; }
         li { margin-bottom: 8px; }
-
         li::marker { color: var(--green); }
 
         strong {
@@ -179,17 +149,6 @@
             border: 1px solid var(--border);
         }
 
-        code, kbd {
-            font-family: "JetBrains Mono", monospace;
-            font-size: 0.88em;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 1px 6px;
-            color: var(--orange);
-        }
-
-        /* ---------- FORM ---------- */
         label {
             display: block;
             margin: 20px 0 6px;
@@ -200,9 +159,7 @@
             letter-spacing: 0.3px;
         }
 
-        input[type="password"],
-        input[type="text"],
-        textarea {
+        input[type="password"], input[type="text"], textarea {
             width: 100%;
             background: var(--surface);
             color: var(--text);
@@ -216,19 +173,9 @@
         }
 
         textarea { height: 110px; resize: vertical; line-height: 1.5; }
+        input::placeholder, textarea::placeholder { color: #4d5560; }
+        input:focus, textarea:focus { outline: none; background: var(--surface-2); border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow); }
 
-        input::placeholder,
-        textarea::placeholder { color: #4d5560; }
-
-        input:focus,
-        textarea:focus {
-            outline: none;
-            background: var(--surface-2);
-            border-color: var(--green);
-            box-shadow: 0 0 0 3px var(--green-glow);
-        }
-
-        /* ---------- BUTTONS ---------- */
         button {
             font-family: "JetBrains Mono", monospace;
             font-size: 13px;
@@ -243,24 +190,10 @@
             transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
         }
 
-        button:hover {
-            background: rgba(63, 185, 80, 0.1);
-            box-shadow: 0 0 16px var(--green-glow);
-        }
+        button:hover { background: rgba(63, 185, 80, 0.1); box-shadow: 0 0 16px var(--green-glow); }
+        button:active { transform: translateY(1px); }
 
-        button:active {
-            transform: translateY(1px);
-        }
-
-        /* ---------- STATUS / HINTS ---------- */
-        .status {
-            margin-top: 16px;
-            min-height: 1.6em;
-            font-family: "JetBrains Mono", monospace;
-            font-size: 13px;
-            color: var(--green);
-        }
-
+        .status { margin-top: 16px; min-height: 1.6em; font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--green); }
         .status:empty { min-height: 0; }
 
         .hint {
@@ -285,14 +218,8 @@
             border-radius: 4px;
         }
 
-        /* ---------- FOOTER ---------- */
-        footer {
-            margin-top: 32px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
-        }
+        footer { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); }
 
-        /* ---------- PAGE TOGGLE ---------- */
         .pagina { display: none; }
         .pagina.attiva { display: block; animation: fade 0.2s ease; }
 
@@ -421,9 +348,16 @@
         <footer></footer>
     </div>
 
+    <!-- Caricamento ML-KEM tramite CDN (funziona su tutti i browser moderni) -->
     <script type="module">
-        import { ml_kem768 } from './noble-post-quantum/ml-kem.js';
-        window.ml_kem768 = ml_kem768;
+        try {
+            const mod = await import('https://esm.sh/@noble/post-quantum@0.7.1/ml-kem.js');
+            window.ml_kem768 = mod.ml_kem768;
+            console.log('✅ ML-KEM-768 loaded from CDN');
+        } catch (e) {
+            console.error('❌ Failed to load ML-KEM from CDN:', e);
+            window.ml_kem768 = null;
+        }
     </script>
 
     <script>
@@ -589,17 +523,25 @@
                 return bytes;
             }
             function ensureReady() {
-                if (!window.ml_kem768) { statusEl.textContent = "ML-KEM library not loaded. Check the bundle."; return false; }
+                if (!window.ml_kem768) {
+                    statusEl.textContent = "ML-KEM library not loaded. Check your internet connection and reload the page.";
+                    return false;
+                }
                 return true;
             }
             function generateKeyPair() {
                 if (!ensureReady()) return;
                 try {
-                    const { publicKey, secretKey } = window.ml_kem768.keygen();
+                    // @noble/post-quantum accetta un seed opzionale di 64 byte
+                    const seed = crypto.getRandomValues(new Uint8Array(64));
+                    const { publicKey, secretKey } = window.ml_kem768.keygen(seed);
                     publicKeyEl.value = bytesToBase64(publicKey);
                     privateKeyEl.value = bytesToBase64(secretKey);
                     statusEl.textContent = "ML-KEM-768 key pair generated (FIPS 203).";
-                } catch (e) { statusEl.textContent = "Key generation error: " + e.message; }
+                } catch (e) {
+                    console.error(e);
+                    statusEl.textContent = "Key generation error: " + e.message;
+                }
             }
             function encapsulate() {
                 if (!ensureReady()) return;
