@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,12 +35,72 @@
         }
         main a { color: #00FF00; }
         main a:hover { background-color: #00FF00; color: #000000; }
+
+        input[type="password"],
+        input[type="text"],
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #000000;
+            color: #00FF00;
+            border: 1px solid #00FF00;
+            padding: 6px 8px;
+            font-family: inherit;
+            font-size: 1em;
+            margin-bottom: 12px;
+        }
+        textarea { height: 100px; resize: vertical; }
+        input::placeholder,
+        textarea::placeholder { color: #007700; }
+        input:focus,
+        textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 1px #00FF00;
+        }
+        button {
+            background-color: #000000;
+            color: #00FF00;
+            border: 1px solid #00FF00;
+            padding: 6px 16px;
+            font-family: inherit;
+            font-size: 1em;
+            cursor: pointer;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        button:hover {
+            background-color: #00FF00;
+            color: #000000;
+        }
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        .status {
+            margin-top: 12px;
+            min-height: 1.6em;
+            color: #00FF00;
+        }
+        .hint {
+            color: #007700;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+        }
+        .local-warning {
+            color: #FF0000;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
         footer {
             border-top: 1px solid #00FF00;
             margin-top: 32px;
             padding-top: 12px;
             font-size: 0.9em;
         }
+        footer a { color: #00FF00; }
+        footer a:hover { background-color: #00FF00; color: #000000; }
         .pagina { display: none; }
         .pagina.attiva { display: block; }
     </style>
@@ -50,32 +110,123 @@
         <h1>Gianfi</h1>
         <nav>
             <a onclick="mostra('HOME', this)" class="active">HOME</a>
-            <a onclick="mostra('ABOUT', this)">ABOUT</a>
-            <a onclick="mostra('CONTACTS', this)">CONTACT ME</a>
+            <a onclick="mostra('ENCRYPT', this)">ENCRYPT</a>
+            <a onclick="mostra('RSA', this)">RSA</a>
+            <a onclick="mostra('PQC', this)">PQC</a>
         </nav>
     </header>
 
     <main>
         <section id="HOME" class="pagina attiva">
-            <p>Welcome to my website. Choose a page from the menu above.</p>
-            <p>This is a static site made with just HTML and CSS, published on GitHub Pages.</p>
+            <h2>Encryption / Decryption Tool</h2>
+            <p>This website is a collection of cryptographic tools that run entirely in your browser.</p>
+            <p>You can use it to:</p>
+            <ul>
+                <li><strong>Encrypt and decrypt</strong> text with <strong>AES-256-GCM</strong>, a fast and secure symmetric cipher. You only need a password.</li>
+                <li><strong>Encrypt and decrypt</strong> short messages with <strong>RSA-OAEP</strong> (2048-bit), an asymmetric algorithm that uses a public/private key pair.</li>
+                <li><strong>Experiment with post-quantum cryptography</strong> using <strong>ML-KEM-768</strong> (FIPS 203), a key encapsulation mechanism designed to resist attacks from quantum computers.</li>
+            </ul>
+            <p>Choose a section from the menu above to get started.</p>
+            <p class="local-warning">Everything runs in your browser. Nothing is sent to a server.</p>
         </section>
 
-        <section id="ABOUT" class="pagina">
-            <p>Hi! Here you can tell something about yourself: who you are, what you do, your interests.</p>
-            <p>This is a separate section, shown without reloading the page.</p>
+        <section id="ENCRYPT" class="pagina">
+            <h2>Encrypt / Decrypt with AES-256-GCM</h2>
+            <p class="local-warning">Everything runs in your browser. Nothing is sent to a server.</p>
+
+            <label for="aes-password">Password (key):</label>
+            <input type="password" id="aes-password" placeholder="Enter a strong password">
+
+            <label for="aes-plaintext">Plaintext:</label>
+            <textarea id="aes-plaintext" placeholder="Type your message here..."></textarea>
+
+            <label for="aes-ciphertext">Ciphertext (Base64):</label>
+            <textarea id="aes-ciphertext" placeholder="The encrypted result will appear here..."></textarea>
+
+            <div>
+                <button id="aes-encryptBtn">Encrypt</button>
+                <button id="aes-decryptBtn">Decrypt</button>
+            </div>
+
+            <div id="aes-status" class="status"></div>
         </section>
 
-        <section id="CONTACTS" class="pagina">
-            <p>You can write to me at: <a href="mailto:youremailaddress@example.com">mailto:youremailaddress@example.com</a></p>
-            <p>Or find me on social media (add your links here).</p>
+        <section id="RSA" class="pagina">
+            <h2>Encrypt / Decrypt with RSA-OAEP (2048-bit)</h2>
+            <p class="local-warning">Everything runs in your browser. Nothing is sent to a server.</p>
+            <p class="hint">RSA-OAEP can only encrypt short messages (max ~190 bytes with SHA-256). For longer data, use AES.</p>
+
+            <div>
+                <button id="rsa-generateBtn">Generate New RSA Key Pair</button>
+            </div>
+
+            <label for="rsa-publicKey">Public Key (SPKI, Base64):</label>
+            <textarea id="rsa-publicKey" placeholder="Click 'Generate New RSA Key Pair' to create one..."></textarea>
+
+            <label for="rsa-privateKey">Private Key (PKCS#8, Base64):</label>
+            <textarea id="rsa-privateKey" placeholder="The private key will appear here. Keep it secret."></textarea>
+
+            <label for="rsa-plaintext">Plaintext (max ~190 bytes):</label>
+            <textarea id="rsa-plaintext" placeholder="Type a short message..."></textarea>
+
+            <label for="rsa-ciphertext">Ciphertext (Base64):</label>
+            <textarea id="rsa-ciphertext" placeholder="The encrypted result will appear here..."></textarea>
+
+            <div>
+                <button id="rsa-encryptBtn">Encrypt with Public Key</button>
+                <button id="rsa-decryptBtn">Decrypt with Private Key</button>
+            </div>
+
+            <div id="rsa-status" class="status"></div>
         </section>
-        
+
+        <section id="PQC" class="pagina">
+            <h2>Post-Quantum Key Encapsulation (ML-KEM-768)</h2>
+            <p class="local-warning">Everything runs in your browser. Nothing is sent to a server.</p>
+            <p class="hint">ML-KEM is a Key Encapsulation Mechanism (FIPS 203). It establishes a shared secret, not a direct encryption. Use the resulting secret as an AES-256 or XChaCha20 key.</p>
+
+            <div>
+                <button id="pqc-generateBtn">Generate New ML-KEM Key Pair</button>
+            </div>
+
+            <label for="pqc-publicKey">Public Key (Base64):</label>
+            <textarea id="pqc-publicKey" placeholder="Click 'Generate New ML-KEM Key Pair' to create one..."></textarea>
+
+            <label for="pqc-privateKey">Private Key (Base64):</label>
+            <textarea id="pqc-privateKey" placeholder="The private key will appear here. Keep it secret."></textarea>
+
+            <label for="pqc-encapsulateBtnLabel">Encapsulation (creates a shared secret + ciphertext):</label>
+            <div>
+                <button id="pqc-encapsulateBtn">Encapsulate with Public Key</button>
+            </div>
+
+            <label for="pqc-cipherText">Ciphertext (Base64, send to recipient):</label>
+            <textarea id="pqc-cipherText" placeholder="The KEM ciphertext will appear here..."></textarea>
+
+            <label for="pqc-sharedSecretEnc">Shared Secret (Base64, for AES/XChaCha20):</label>
+            <textarea id="pqc-sharedSecretEnc" placeholder="The shared secret will appear here..."></textarea>
+
+            <label for="pqc-decapsulateBtnLabel">Decapsulation (recover the shared secret):</label>
+            <div>
+                <button id="pqc-decapsulateBtn">Decapsulate with Private Key</button>
+            </div>
+
+            <label for="pqc-sharedSecretDec">Recovered Shared Secret (Base64):</label>
+            <textarea id="pqc-sharedSecretDec" placeholder="The recovered shared secret will appear here..."></textarea>
+
+            <div id="pqc-status" class="status"></div>
+        </section>
     </main>
 
     <footer>
-        <p>&copy; 2026 My Website</p>
+        <p>&copy; 2026 Gianfi &mdash; Released under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a>.</p>
     </footer>
+
+    <!-- Load noble-post-quantum locally (must be bundled) -->
+    <script type="module">
+        import { ml_kem768 } from './noble-post-quantum/ml-kem.js';
+        window.ml_kem768 = ml_kem768;
+    </script>
 
     <script>
         function mostra(id, link) {
@@ -84,6 +235,204 @@
             document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
             link.classList.add('active');
         }
+
+        // --- AES-256-GCM tool ---
+        (function () {
+            const scope = document.getElementById('ENCRYPT');
+            const plaintextEl = scope.querySelector('#aes-plaintext');
+            const ciphertextEl = scope.querySelector('#aes-ciphertext');
+            const passwordEl = scope.querySelector('#aes-password');
+            const statusEl = scope.querySelector('#aes-status');
+            const encoder = new TextEncoder();
+            const decoder = new TextDecoder();
+
+            function arrayBufferToBase64(buffer) {
+                let binary = '';
+                const bytes = new Uint8Array(buffer);
+                for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+                return btoa(binary);
+            }
+            function base64ToArrayBuffer(base64) {
+                const binaryString = atob(base64);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+                return bytes.buffer;
+            }
+            async function deriveKey(password, salt) {
+                const baseKey = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveKey"]);
+                return crypto.subtle.deriveKey(
+                    { name: "PBKDF2", salt: salt, iterations: 600000, hash: "SHA-256" },
+                    baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+                );
+            }
+            async function encryptMessage() {
+                const password = passwordEl.value;
+                const plaintext = plaintextEl.value;
+                if (!password || !plaintext) { statusEl.textContent = "Please enter both a password and the text to encrypt."; return; }
+                try {
+                    const salt = crypto.getRandomValues(new Uint8Array(16));
+                    const iv = crypto.getRandomValues(new Uint8Array(12));
+                    const key = await deriveKey(password, salt);
+                    const ciphertextBuffer = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, encoder.encode(plaintext));
+                    const combined = new Uint8Array(salt.length + iv.length + ciphertextBuffer.byteLength);
+                    combined.set(salt, 0); combined.set(iv, salt.length);
+                    combined.set(new Uint8Array(ciphertextBuffer), salt.length + iv.length);
+                    ciphertextEl.value = arrayBufferToBase64(combined.buffer);
+                    statusEl.textContent = "Message encrypted successfully.";
+                } catch (e) { statusEl.textContent = "Encryption error: " + e.message; }
+            }
+            async function decryptMessage() {
+                const password = passwordEl.value;
+                const ciphertextBase64 = ciphertextEl.value;
+                if (!password || !ciphertextBase64) { statusEl.textContent = "Please enter both a password and the ciphertext."; return; }
+                try {
+                    const combined = new Uint8Array(base64ToArrayBuffer(ciphertextBase64));
+                    const salt = combined.slice(0, 16), iv = combined.slice(16, 28), ciphertext = combined.slice(28);
+                    const key = await deriveKey(password, salt);
+                    const plaintextBuffer = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, ciphertext);
+                    plaintextEl.value = decoder.decode(plaintextBuffer);
+                    statusEl.textContent = "Message decrypted successfully.";
+                } catch (e) { statusEl.textContent = "Decryption error: wrong password or corrupted data."; }
+            }
+            scope.querySelector('#aes-encryptBtn').addEventListener('click', encryptMessage);
+            scope.querySelector('#aes-decryptBtn').addEventListener('click', decryptMessage);
+        })();
+
+        // --- RSA-OAEP tool ---
+        (function () {
+            const scope = document.getElementById('RSA');
+            const publicKeyEl = scope.querySelector('#rsa-publicKey');
+            const privateKeyEl = scope.querySelector('#rsa-privateKey');
+            const plaintextEl = scope.querySelector('#rsa-plaintext');
+            const ciphertextEl = scope.querySelector('#rsa-ciphertext');
+            const statusEl = scope.querySelector('#rsa-status');
+            const encoder = new TextEncoder();
+            const decoder = new TextDecoder();
+            function arrayBufferToBase64(buffer) {
+                let binary = '';
+                const bytes = new Uint8Array(buffer);
+                for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+                return btoa(binary);
+            }
+            function base64ToArrayBuffer(base64) {
+                const binaryString = atob(base64);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+                return bytes.buffer;
+            }
+            async function generateKeyPair() {
+                try {
+                    const keyPair = await crypto.subtle.generateKey(
+                        { name: "RSA-OAEP", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+                        true, ["encrypt", "decrypt"]
+                    );
+                    const spki = await crypto.subtle.exportKey("spki", keyPair.publicKey);
+                    const pkcs8 = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+                    publicKeyEl.value = arrayBufferToBase64(spki);
+                    privateKeyEl.value = arrayBufferToBase64(pkcs8);
+                    statusEl.textContent = "RSA key pair generated (2048-bit, RSA-OAEP, SHA-256).";
+                } catch (e) { statusEl.textContent = "Key generation error: " + e.message; }
+            }
+            async function importPublicKey(base64) {
+                return crypto.subtle.importKey("spki", base64ToArrayBuffer(base64), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+            }
+            async function importPrivateKey(base64) {
+                return crypto.subtle.importKey("pkcs8", base64ToArrayBuffer(base64), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
+            }
+            async function encryptWithRSA() {
+                const publicKeyBase64 = publicKeyEl.value.trim(), plaintext = plaintextEl.value;
+                if (!publicKeyBase64) { statusEl.textContent = "Please generate or paste a public key first."; return; }
+                if (!plaintext) { statusEl.textContent = "Please enter some plaintext to encrypt."; return; }
+                try {
+                    const publicKey = await importPublicKey(publicKeyBase64);
+                    const ciphertextBuffer = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, publicKey, encoder.encode(plaintext));
+                    ciphertextEl.value = arrayBufferToBase64(ciphertextBuffer);
+                    statusEl.textContent = "Message encrypted with RSA-OAEP successfully.";
+                } catch (e) {
+                    if (e.name === "OperationError") statusEl.textContent = "Encryption error: message too long for RSA-OAEP (max ~190 bytes). Use AES for longer text.";
+                    else statusEl.textContent = "Encryption error: " + e.message;
+                }
+            }
+            async function decryptWithRSA() {
+                const privateKeyBase64 = privateKeyEl.value.trim(), ciphertextBase64 = ciphertextEl.value.trim();
+                if (!privateKeyBase64) { statusEl.textContent = "Please generate or paste a private key first."; return; }
+                if (!ciphertextBase64) { statusEl.textContent = "Please enter some ciphertext to decrypt."; return; }
+                try {
+                    const privateKey = await importPrivateKey(privateKeyBase64);
+                    const plaintextBuffer = await crypto.subtle.decrypt({ name: "RSA-OAEP" }, privateKey, base64ToArrayBuffer(ciphertextBase64));
+                    plaintextEl.value = decoder.decode(plaintextBuffer);
+                    statusEl.textContent = "Message decrypted with RSA-OAEP successfully.";
+                } catch (e) { statusEl.textContent = "Decryption error: wrong private key or corrupted ciphertext."; }
+            }
+            scope.querySelector('#rsa-generateBtn').addEventListener('click', generateKeyPair);
+            scope.querySelector('#rsa-encryptBtn').addEventListener('click', encryptWithRSA);
+            scope.querySelector('#rsa-decryptBtn').addEventListener('click', decryptWithRSA);
+        })();
+
+        // --- ML-KEM (Post-Quantum) tool ---
+        (function () {
+            const scope = document.getElementById('PQC');
+            const publicKeyEl = scope.querySelector('#pqc-publicKey');
+            const privateKeyEl = scope.querySelector('#pqc-privateKey');
+            const cipherTextEl = scope.querySelector('#pqc-cipherText');
+            const sharedSecretEncEl = scope.querySelector('#pqc-sharedSecretEnc');
+            const sharedSecretDecEl = scope.querySelector('#pqc-sharedSecretDec');
+            const statusEl = scope.querySelector('#pqc-status');
+
+            function bytesToBase64(bytes) {
+                let binary = '';
+                for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+                return btoa(binary);
+            }
+            function base64ToBytes(base64) {
+                const binaryString = atob(base64);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+                return bytes;
+            }
+            function ensureReady() {
+                if (!window.ml_kem768) { statusEl.textContent = "ML-KEM library not loaded. Check the bundle."; return false; }
+                return true;
+            }
+            function generateKeyPair() {
+                if (!ensureReady()) return;
+                try {
+                    const { publicKey, secretKey } = window.ml_kem768.keygen();
+                    publicKeyEl.value = bytesToBase64(publicKey);
+                    privateKeyEl.value = bytesToBase64(secretKey);
+                    statusEl.textContent = "ML-KEM-768 key pair generated (FIPS 203).";
+                } catch (e) { statusEl.textContent = "Key generation error: " + e.message; }
+            }
+            function encapsulate() {
+                if (!ensureReady()) return;
+                const publicKeyBase64 = publicKeyEl.value.trim();
+                if (!publicKeyBase64) { statusEl.textContent = "Please generate or paste a public key first."; return; }
+                try {
+                    const publicKey = base64ToBytes(publicKeyBase64);
+                    const { cipherText, sharedSecret } = window.ml_kem768.encapsulate(publicKey);
+                    cipherTextEl.value = bytesToBase64(cipherText);
+                    sharedSecretEncEl.value = bytesToBase64(sharedSecret);
+                    statusEl.textContent = "Encapsulation successful. Shared secret generated.";
+                } catch (e) { statusEl.textContent = "Encapsulation error: " + e.message; }
+            }
+            function decapsulate() {
+                if (!ensureReady()) return;
+                const privateKeyBase64 = privateKeyEl.value.trim();
+                const cipherTextBase64 = cipherTextEl.value.trim();
+                if (!privateKeyBase64) { statusEl.textContent = "Please generate or paste a private key first."; return; }
+                if (!cipherTextBase64) { statusEl.textContent = "Please enter or generate a ciphertext first."; return; }
+                try {
+                    const privateKey = base64ToBytes(privateKeyBase64);
+                    const cipherText = base64ToBytes(cipherTextBase64);
+                    const sharedSecret = window.ml_kem768.decapsulate(cipherText, privateKey);
+                    sharedSecretDecEl.value = bytesToBase64(sharedSecret);
+                    statusEl.textContent = "Decapsulation successful. Shared secret recovered.";
+                } catch (e) { statusEl.textContent = "Decapsulation error: " + e.message; }
+            }
+            scope.querySelector('#pqc-generateBtn').addEventListener('click', generateKeyPair);
+            scope.querySelector('#pqc-encapsulateBtn').addEventListener('click', encapsulate);
+            scope.querySelector('#pqc-decapsulateBtn').addEventListener('click', decapsulate);
+        })();
     </script>
 </body>
 </html>
