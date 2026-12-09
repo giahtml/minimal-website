@@ -36,6 +36,27 @@
         }
         .wrap { max-width: 720px; margin: 0 auto; }
         header { margin-bottom: 28px; }
+        .back-link {
+    display: inline-block;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.back-link:hover {
+    color: var(--green);
+    border-color: var(--green);
+    background: rgba(63, 185, 80, 0.08);
+}
         .site-title {
             font-family: "JetBrains Mono", monospace;
             font-size: 30px; font-weight: 700;
