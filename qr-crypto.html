@@ -37,26 +37,25 @@
         .wrap { max-width: 720px; margin: 0 auto; }
         header { margin-bottom: 28px; }
         .back-link {
-    display: inline-block;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--muted);
-    text-decoration: none;
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    margin-bottom: 16px;
-    letter-spacing: 0.5px;
-    transition: color 0.15s, border-color 0.15s, background 0.15s;
-}
-
-.back-link:hover {
-    color: var(--green);
-    border-color: var(--green);
-    background: rgba(63, 185, 80, 0.08);
-}
+            display: inline-block;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            transition: color 0.15s, border-color 0.15s, background 0.15s;
+        }
+        .back-link:hover {
+            color: var(--green);
+            border-color: var(--green);
+            background: rgba(63, 185, 80, 0.08);
+        }
         .site-title {
             font-family: "JetBrains Mono", monospace;
             font-size: 30px; font-weight: 700;
@@ -245,12 +244,14 @@
             <!-- ================= RECEIVE ================= -->
             <div id="paneReceive" class="pane">
                 <h2>Scan QR &amp; decrypt</h2>
-                <p class="hint">Scan the QR with your camera, then enter the password to decrypt the message.</p>
+                <p class="hint">Scan the QR with your camera, load a saved image, or paste the payload manually. Then enter the password to decrypt.</p>
 
                 <div>
                     <button class="action" id="scanBtn">Scan QR with camera</button>
+                    <button class="action" id="loadImageBtn">Load QR image from gallery</button>
                     <button class="action" id="pasteBtn">Paste payload manually</button>
                 </div>
+                <input type="file" id="qrFileInput" accept="image/*" class="hidden">
 
                 <div id="scanContainer" class="scan-container">
                     <video id="scanVideo" autoplay muted playsinline></video>
@@ -281,7 +282,7 @@
         </footer>
     </div>
 
-    <!-- Libraries -->
+    <!-- Libraries (self-hosted) -->
     <script src="qrcode.min.js"></script>
     <script src="jsQR.min.js"></script>
 
@@ -449,6 +450,8 @@
 
             // ---------- RECEIVE ----------
             const scanBtn = document.getElementById('scanBtn');
+            const loadImageBtn = document.getElementById('loadImageBtn');
+            const qrFileInput = document.getElementById('qrFileInput');
             const pasteBtn = document.getElementById('pasteBtn');
             const scanContainer = document.getElementById('scanContainer');
             const scanVideo = document.getElementById('scanVideo');
@@ -463,6 +466,36 @@
             pasteBtn.addEventListener('click', () => {
                 pasteArea.classList.toggle('hidden');
                 if (!pasteArea.classList.contains('hidden')) payloadIn.focus();
+            });
+
+            // Load QR from an image file (gallery / saved photo)
+            loadImageBtn.addEventListener('click', () => {
+                qrFileInput.click();
+            });
+
+            qrFileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(img, 0, 0);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+                    if (code && code.data) {
+                        payloadIn.value = code.data;
+                        setStatus(receiveStatus, "QR loaded from image. Enter the password to decrypt.");
+                    } else {
+                        setStatus(receiveStatus, "No QR code found in the image.", true);
+                    }
+                };
+                img.onerror = () => setStatus(receiveStatus, "Could not read the image file.", true);
+                img.src = URL.createObjectURL(file);
+                qrFileInput.value = "";
             });
 
             let scanStream = null;
