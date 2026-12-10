@@ -90,20 +90,6 @@
             color: var(--muted); letter-spacing: 0.3px;
         }
         input[type="range"] { width: 100%; margin: 8px 0 14px; accent-color: var(--green); }
-        input[type="password"], input[type="text"] {
-            width: 100%;
-            background: var(--surface);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 11px 14px;
-            font-family: "JetBrains Mono", monospace;
-            font-size: 14px;
-            margin-bottom: 14px;
-            transition: all 0.15s;
-        }
-        input::placeholder { color: #4d5560; }
-        input:focus { outline: none; background: var(--surface-2); border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow); }
         button.action {
             font-family: "JetBrains Mono", monospace;
             font-size: 14px; font-weight: 600;
@@ -224,7 +210,7 @@
                 <div id="processStatus" class="status"></div>
 
                 <div style="text-align:center; margin-top: 12px;">
-                    <a id="downloadLink" class="download-link" download="voice-changed.webm" hidden>Download voice file</a>
+                    <a id="downloadLink" class="download-link" download="voice-changed.wav" hidden>Download voice file</a>
                 </div>
             </div>
         </main>
@@ -234,9 +220,9 @@
         </footer>
     </div>
 
-    <!-- bungee-pitch-shift: self-hosted bundle (no CDN) -->
+    <!-- bungee-pitch-shift: self-hosted modules (no CDN) -->
     <script type="module">
-        import { BungeePitchShift } from './bungee-pitch-shift.js';
+        import { OfflineProcessor } from './bungee-pitch-shift.js';
 
         (function () {
             const recordBtn = document.getElementById('recordBtn');
@@ -259,6 +245,36 @@
             function setStatus(el, msg, isError) {
                 el.textContent = msg;
                 el.classList.toggle('error', !!isError);
+            }
+
+            // Convert an AudioBuffer to a WAV Blob for download
+            function audioBufferToWav(buffer) {
+                const numChannels = buffer.numberOfChannels;
+                const sampleRate = buffer.sampleRate;
+                const length = buffer.length * numChannels * 2 + 44;
+                const arrayBuffer = new ArrayBuffer(length);
+                const view = new DataView(arrayBuffer);
+                let offset = 0;
+
+                function writeString(s) { for (let i = 0; i < s.length; i++) view.setUint8(offset++, s.charCodeAt(i)); }
+                function writeUint32(v) { view.setUint32(offset, v, true); offset += 4; }
+                function writeUint16(v) { view.setUint16(offset, v, true); offset += 2; }
+
+                writeString('RIFF'); writeUint32(length - 8); writeString('WAVE');
+                writeString('fmt '); writeUint32(16); writeUint16(1); writeUint16(numChannels);
+                writeUint32(sampleRate); writeUint32(sampleRate * numChannels * 2);
+                writeUint16(numChannels * 2); writeUint16(16);
+                writeString('data'); writeUint32(length - offset - 4);
+
+                for (let i = 0; i < buffer.length; i++) {
+                    for (let ch = 0; ch < numChannels; ch++) {
+                        let sample = buffer.getChannelData(ch)[i];
+                        sample = Math.max(-1, Math.min(1, sample));
+                        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                        offset += 2;
+                    }
+                }
+                return new Blob([arrayBuffer], { type: 'audio/wav' });
             }
 
             pitchSlider.addEventListener('input', () => {
@@ -321,40 +337,33 @@
                     const audioContext = new AudioContext();
                     const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
 
-                    const pitchShift = await BungeePitchShift.create(audioContext, {
-                        workletPath: '/bungee-processor-bundled.js',
-                        initialPitch: pitch,
-                        initialSpeed: 1.0,
-                        initialMix: 1.0
+                    // Use OfflineProcessor for batch processing in a Web Worker
+                    const processor = new OfflineProcessor({
+                        workerPath: '/audio-processor.worker.bundle.js',
+                        workletPath: '/bungee-processor-bundled.js'
                     });
 
-                    const dest = audioContext.createMediaStreamDestination();
-                    pitchShift.connect(dest);
+                    const processedBuffer = await processor.processWithContext(
+                        audioBuffer,
+                        audioContext,
+                        {
+                            pitch: pitch,
+                            speed: 1.0,
+                            mix: 1.0
+                        }
+                    );
 
-                    const recorder = new MediaRecorder(dest.stream);
-                    const chunks = [];
-                    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-                    recorder.onstop = () => {
-                        const processed = new Blob(chunks, { type: 'audio/webm' });
-                        if (processedBlobUrl) URL.revokeObjectURL(processedBlobUrl);
-                        processedBlobUrl = URL.createObjectURL(processed);
-                        downloadLink.href = processedBlobUrl;
-                        downloadLink.download = 'voice-changed.webm';
-                        downloadLink.hidden = false;
-                        setStatus(processStatus, "Voice changed. Download the file.");
-                        processBtn.disabled = false;
-                        try { pitchShift.dispose(); } catch (_) {}
-                        audioContext.close();
-                    };
+                    const processedBlob = audioBufferToWav(processedBuffer);
+                    if (processedBlobUrl) URL.revokeObjectURL(processedBlobUrl);
+                    processedBlobUrl = URL.createObjectURL(processedBlob);
+                    downloadLink.href = processedBlobUrl;
+                    downloadLink.download = 'voice-changed.wav';
+                    downloadLink.hidden = false;
+                    setStatus(processStatus, "Voice changed. Download the file.");
 
-                    const source = audioContext.createBufferSource();
-                    source.buffer = audioBuffer;
-                    source.connect(pitchShift.node);
-                    recorder.start();
-                    source.start(0);
-                    source.onended = () => {
-                        setTimeout(() => recorder.stop(), 150);
-                    };
+                    processor.dispose();
+                    audioContext.close();
+                    processBtn.disabled = false;
 
                 } catch (e) {
                     console.error(e);
