@@ -155,7 +155,7 @@
         /* ===== NOTIFICA QR LETTO (sopra il box password) ===== */
         .qr-status {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 9px;
             margin: 14px 0 6px;
             padding: 11px 14px;
@@ -172,6 +172,7 @@
         .qr-status-icon {
             flex: 0 0 auto;
             width: 20px; height: 20px;
+            margin-top: 1px;
             color: var(--green);
         }
         .qr-status-text { color: var(--text); }
@@ -297,7 +298,7 @@
                         <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5"
                               stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <span class="qr-status-text">QR letto e importato correttamente</span>
+                    <span class="qr-status-text">QR code read and imported successfully. You can now enter the password to decrypt the message.</span>
                 </div>
 
                 <label for="passwordDec">Password</label>
