@@ -21,6 +21,7 @@ const PRECACHE = [
   './audio-crypto.html',
   './bungee-pitch-shift.js',
   './bungee-processor-bundled.js'
+  './bungee-pitch-shift-worker.js'
 ];
 
 self.addEventListener('install', (e) => {
