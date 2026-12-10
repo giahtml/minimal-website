@@ -35,26 +35,6 @@
         }
         .wrap { max-width: 720px; margin: 0 auto; }
         header { margin-bottom: 28px; }
-        .back-link {
-            display: inline-block;
-            font-family: "JetBrains Mono", monospace;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--muted);
-            text-decoration: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            margin-bottom: 16px;
-            letter-spacing: 0.5px;
-            transition: color 0.15s, border-color 0.15s, background 0.15s;
-        }
-        .back-link:hover {
-            color: var(--green);
-            border-color: var(--green);
-            background: rgba(63, 185, 80, 0.08);
-        }
         .site-title {
             font-family: "JetBrains Mono", monospace;
             font-size: 30px; font-weight: 700;
@@ -65,6 +45,33 @@
             font-family: "JetBrains Mono", monospace;
             font-size: 13px; color: var(--muted); margin: 0 0 22px 0;
         }
+
+        /* ===== Shared navbar ===== */
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        nav a {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: color 0.15s, background 0.15s, border-color 0.15s;
+        }
+        nav a:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+        nav a.active { color: var(--green); background: var(--surface); border-color: var(--green); box-shadow: 0 0 12px var(--green-glow); }
+
         .tabs {
             display: flex; gap: 8px; margin-bottom: 20px;
         }
@@ -235,9 +242,16 @@
 <body>
     <div class="wrap">
         <header>
-            <a href="index.html" class="back-link">← BACK TO HOME</a>
             <h1 class="site-title">Gianfi<span class="accent">_</span></h1>
             <p class="site-subtitle">encrypted qr messenger · pwa</p>
+
+            <nav>
+                <a href="index.html">HOME</a>
+                <a href="index.html#AES">AES</a>
+                <a href="index.html#RSA">RSA</a>
+                <a href="index.html#PQC">PQC</a>
+                <a href="qr-crypto.html" class="active">QR</a>
+            </nav>
         </header>
 
         <div class="tabs">
@@ -645,7 +659,7 @@
                 passwordDecEl.value = "";
                 decryptedEl.value = "";
                 setStatus(receiveStatus, "");
-                pasteArea.classList.add("hidden");
+                pasteArea.classList.add('hidden');
                 hideQrReadNotification();
             });
 
