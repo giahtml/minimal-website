@@ -12,7 +12,7 @@ const PRECACHE = [
   './icon-512.png',
   './qrcode.min.js',
   './jsQR.min.js',
-  './noble-post-quantum.js'
+  './noble-mlkem.js'
 ];
 
 self.addEventListener('install', (e) => {
