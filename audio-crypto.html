@@ -8,6 +8,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0d1117">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Audio Crypto">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -267,6 +268,10 @@
             recordBtn.addEventListener('click', async () => {
                 try {
                     setStatus(recordStatus, "Requesting microphone…");
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        setStatus(recordStatus, "Microphone not available. Make sure the page is served over HTTPS.", true);
+                        return;
+                    }
                     mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                     recordedChunks = [];
                     mediaRecorder = new MediaRecorder(mediaStream);
@@ -317,35 +322,12 @@
                     const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
 
                     const pitchShift = await BungeePitchShift.create(audioContext, {
-                        workletPath: './bungee-processor-bundled.js',
+                        workletPath: '/bungee-processor-bundled.js',
                         initialPitch: pitch,
                         initialSpeed: 1.0,
                         initialMix: 1.0
                     });
 
-                    // Render offline: source → pitchShift → destination
-                    const source = audioContext.createBufferSource();
-                    source.buffer = audioBuffer;
-                    source.connect(pitchShift.node);
-                    pitchShift.connect(audioContext.destination);
-                    source.start(0);
-
-                    // Wait for the buffer to finish (approximate)
-                    await new Promise((resolve) => {
-                        source.onended = () => resolve();
-                    });
-
-                    // For the download, we re-render via OfflineAudioContext is complex;
-                    // simpler approach: record the processed output in real time.
-                    // But bungee-pitch-shift also provides OfflineProcessor for batch processing.
-                    // Here we use the live node and capture via MediaRecorder for simplicity.
-
-                    // Alternative: use the worker-based OfflineProcessor (recommended by library)
-                    // For this page, we'll use a simpler real-time capture approach:
-                    // Create a MediaStreamDestination, connect pitchShift to it, and record.
-
-                    // Reset: disconnect and use MediaStreamDestination
-                    pitchShift.disconnect();
                     const dest = audioContext.createMediaStreamDestination();
                     pitchShift.connect(dest);
 
@@ -361,17 +343,17 @@
                         downloadLink.hidden = false;
                         setStatus(processStatus, "Voice changed. Download the file.");
                         processBtn.disabled = false;
-                        pitchShift.dispose();
+                        try { pitchShift.dispose(); } catch (_) {}
                         audioContext.close();
                     };
 
-                    const source2 = audioContext.createBufferSource();
-                    source2.buffer = audioBuffer;
-                    source2.connect(pitchShift.node);
+                    const source = audioContext.createBufferSource();
+                    source.buffer = audioBuffer;
+                    source.connect(pitchShift.node);
                     recorder.start();
-                    source2.start(0);
-                    source2.onended = () => {
-                        setTimeout(() => recorder.stop(), 100);
+                    source.start(0);
+                    source.onended = () => {
+                        setTimeout(() => recorder.stop(), 150);
                     };
 
                 } catch (e) {
