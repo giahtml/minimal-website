@@ -13,6 +13,9 @@ const PRECACHE = [
   './qrcode.min.js',
   './jsQR.min.js',
   './noble-mlkem.js'
+  './fonts/fonts.css'
+  './inter-latin.woff2'
+  '/jetbrains-mono-latin.woff2'
 ];
 
 self.addEventListener('install', (e) => {
