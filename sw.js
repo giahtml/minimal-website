@@ -18,10 +18,6 @@ const PRECACHE = [
   '/jetbrains-mono-latin.woff2'
   './file-crypto.html'
   './img-crypto.html'
-  './audio-crypto.html',
-  './bungee-pitch-shift.js',
-  './bungee-processor-bundled.js'
-  './bungee-pitch-shift-worker.js'
 ];
 
 self.addEventListener('install', (e) => {
