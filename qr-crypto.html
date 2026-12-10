@@ -103,12 +103,18 @@
             margin: 0 0 16px 0; letter-spacing: -0.3px;
         }
         p { font-family: "Inter", sans-serif; font-size: 14.5px; color: var(--text); margin: 0 0 14px 0; }
-        label {
-            display: block; margin: 18px 0 6px;
+
+        /* Labels for form fields */
+        label, .field-label {
+            display: block;
+            margin: 18px 0 6px;
             font-family: "JetBrains Mono", monospace;
-            font-size: 12px; font-weight: 500;
-            color: var(--muted); letter-spacing: 0.3px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            letter-spacing: 0.3px;
         }
+
         input[type="password"], input[type="text"], textarea {
             width: 100%;
             background: var(--surface);
