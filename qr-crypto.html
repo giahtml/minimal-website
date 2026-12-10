@@ -12,9 +12,8 @@
     <meta name="apple-mobile-web-app-title" content="QR Crypto">
     <link rel="apple-touch-icon" href="icon-192.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Self-hosted fonts (no CDN, privacy 100%) -->
+    <link rel="stylesheet" href="./fonts/fonts.css">
 
     <style>
         * { box-sizing: border-box; }
@@ -256,7 +255,7 @@
                 <textarea id="plaintext" placeholder="Type the secret message..."></textarea>
 
                 <label for="passwordEnc">Password</label>
-                <input type="password" id="passwordEnc" placeholder="Enter a strong password">
+                <input type="password" id="passwordEnc" placeholder="Enter a strong password" autocomplete="off">
 
                 <div>
                     <button class="action" id="encryptBtn">Encrypt &amp; generate QR</button>
@@ -302,7 +301,7 @@
                 </div>
 
                 <label for="passwordDec">Password</label>
-                <input type="password" id="passwordDec" placeholder="Enter the same password used to encrypt">
+                <input type="password" id="passwordDec" placeholder="Enter the same password used to encrypt" autocomplete="off">
 
                 <div>
                     <button class="action" id="decryptBtn">Decrypt</button>
@@ -646,7 +645,7 @@
                 passwordDecEl.value = "";
                 decryptedEl.value = "";
                 setStatus(receiveStatus, "");
-                pasteArea.classList.add('hidden');
+                pasteArea.classList.add("hidden");
                 hideQrReadNotification();
             });
 
