@@ -349,14 +349,14 @@
         <footer></footer>
     </div>
 
-    <!-- ML-KEM loaded locally, no CDN -->
+    <!-- ML-KEM loaded locally from self-built bundle (no CDN) -->
     <script type="module">
         try {
-            const mod = await import('./noble-post-quantum.js');
-            window.ml_kem768 = mod.ml_kem768;
-            console.log('✅ ML-KEM-768 loaded locally');
+            const { ml_kem768 } = await import('./noble-mlkem.js');
+            window.ml_kem768 = ml_kem768;
+            console.log('✅ ML-KEM-768 loaded locally (bundled)');
         } catch (e) {
-            console.error('❌ Failed to load ML-KEM locally:', e);
+            console.error('❌ Failed to load ML-KEM bundle:', e);
             window.ml_kem768 = null;
         }
     </script>
@@ -525,7 +525,7 @@
             }
             function ensureReady() {
                 if (!window.ml_kem768) {
-                    statusEl.textContent = "ML-KEM library not loaded. Make sure noble-post-quantum.js is present.";
+                    statusEl.textContent = "ML-KEM library not loaded. Make sure noble-mlkem.js is present.";
                     return false;
                 }
                 return true;
@@ -533,7 +533,6 @@
             function generateKeyPair() {
                 if (!ensureReady()) return;
                 try {
-                    // @noble/post-quantum accepts an optional 64-byte seed
                     const seed = crypto.getRandomValues(new Uint8Array(64));
                     const { publicKey, secretKey } = window.ml_kem768.keygen(seed);
                     publicKeyEl.value = bytesToBase64(publicKey);
