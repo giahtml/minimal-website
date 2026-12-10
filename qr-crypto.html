@@ -152,7 +152,7 @@
             border-radius: 4px;
         }
 
-        /* ===== NOTIFICA QR LETTO (sopra il box password) ===== */
+        /* ===== QR READ NOTIFICATION (above the password box) ===== */
         .qr-status {
             display: flex;
             align-items: flex-start;
@@ -292,7 +292,7 @@
                     <textarea id="payloadIn" placeholder="Paste the encrypted payload here..."></textarea>
                 </div>
 
-                <!-- ===== NOTIFICA QR LETTO (sopra il box password) ===== -->
+                <!-- ===== QR READ NOTIFICATION (above the password box) ===== -->
                 <div id="qrReadStatus" class="qr-status" hidden>
                     <svg class="qr-status-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                         <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -321,7 +321,7 @@
         </footer>
     </div>
 
-    <!-- Libraries (self-hosted) -->
+    <!-- Libraries (self-hosted, no CDN) -->
     <script src="qrcode.min.js"></script>
     <script src="jsQR.min.js"></script>
 
@@ -330,7 +330,7 @@
             const encoder = new TextEncoder();
             const decoder = new TextDecoder();
 
-            // ---------- Base64 ----------
+            // ---------- Base64 helpers ----------
             function bufToBase64(buf) {
                 const bytes = new Uint8Array(buf);
                 let binary = '';
@@ -344,7 +344,7 @@
                 return bytes.buffer;
             }
 
-            // ---------- Crypto ----------
+            // ---------- Crypto (AES-256-GCM + PBKDF2-SHA256) ----------
             const VERSION = 1;
             const PBKDF2_ITERS = 250000;
 
@@ -503,10 +503,10 @@
             const receiveStatus = document.getElementById('receiveStatus');
             const qrReadStatus = document.getElementById('qrReadStatus');
 
-            // Mostra la notifica "QR letto" sopra il box password
+            // Show the "QR read" notification above the password box
             function showQrReadNotification() {
                 qrReadStatus.hidden = false;
-                // riavvia l'animazione se era già visibile
+                // restart the animation if it was already visible
                 qrReadStatus.style.animation = 'none';
                 void qrReadStatus.offsetWidth;
                 qrReadStatus.style.animation = '';
