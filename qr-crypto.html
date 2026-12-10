@@ -151,6 +151,35 @@
             border-left: 3px solid var(--cyan);
             border-radius: 4px;
         }
+
+        /* ===== NOTIFICA QR LETTO (sopra il box password) ===== */
+        .qr-status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 14px 0 6px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            background: rgba(63, 185, 80, 0.12);
+            border: 1px solid rgba(63, 185, 80, 0.5);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            animation: qrStatusIn 0.25s ease-out;
+        }
+        .qr-status[hidden] { display: none; }
+        .qr-status-icon {
+            flex: 0 0 auto;
+            width: 20px; height: 20px;
+            color: var(--green);
+        }
+        .qr-status-text { color: var(--text); }
+        @keyframes qrStatusIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
         .qr-container {
             margin-top: 20px;
             padding: 20px;
@@ -260,6 +289,15 @@
                 <div id="pasteArea" class="hidden">
                     <label for="payloadIn">Encrypted payload (Base64)</label>
                     <textarea id="payloadIn" placeholder="Paste the encrypted payload here..."></textarea>
+                </div>
+
+                <!-- ===== NOTIFICA QR LETTO (sopra il box password) ===== -->
+                <div id="qrReadStatus" class="qr-status" hidden>
+                    <svg class="qr-status-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                        <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="qr-status-text">QR letto e importato correttamente</span>
                 </div>
 
                 <label for="passwordDec">Password</label>
@@ -462,6 +500,19 @@
             const resetReceiveBtn = document.getElementById('resetReceiveBtn');
             const decryptedEl = document.getElementById('decrypted');
             const receiveStatus = document.getElementById('receiveStatus');
+            const qrReadStatus = document.getElementById('qrReadStatus');
+
+            // Mostra la notifica "QR letto" sopra il box password
+            function showQrReadNotification() {
+                qrReadStatus.hidden = false;
+                // riavvia l'animazione se era già visibile
+                qrReadStatus.style.animation = 'none';
+                void qrReadStatus.offsetWidth;
+                qrReadStatus.style.animation = '';
+            }
+            function hideQrReadNotification() {
+                qrReadStatus.hidden = true;
+            }
 
             pasteBtn.addEventListener('click', () => {
                 pasteArea.classList.toggle('hidden');
@@ -488,12 +539,17 @@
                     const code = jsQR(imageData.data, imageData.width, imageData.height);
                     if (code && code.data) {
                         payloadIn.value = code.data;
-                        setStatus(receiveStatus, "QR loaded from image. Enter the password to decrypt.");
+                        setStatus(receiveStatus, "");
+                        showQrReadNotification();
                     } else {
+                        hideQrReadNotification();
                         setStatus(receiveStatus, "No QR code found in the image.", true);
                     }
                 };
-                img.onerror = () => setStatus(receiveStatus, "Could not read the image file.", true);
+                img.onerror = () => {
+                    hideQrReadNotification();
+                    setStatus(receiveStatus, "Could not read the image file.", true);
+                };
                 img.src = URL.createObjectURL(file);
                 qrFileInput.value = "";
             });
@@ -533,7 +589,8 @@
                             const code = jsQR(imageData.data, imageData.width, imageData.height);
                             if (code && code.data) {
                                 payloadIn.value = code.data;
-                                setStatus(receiveStatus, "QR scanned. Enter the password to decrypt.");
+                                setStatus(receiveStatus, "");
+                                showQrReadNotification();
                                 stopScan();
                                 return;
                             }
@@ -573,6 +630,7 @@
                     const message = await decryptPayload(payloadBytes, password);
                     decryptedEl.value = message;
                     setStatus(receiveStatus, "Decrypted successfully.");
+                    hideQrReadNotification();
                 } catch (e) {
                     console.error(e);
                     setStatus(receiveStatus, "Wrong password or corrupted payload.", true);
@@ -588,6 +646,7 @@
                 decryptedEl.value = "";
                 setStatus(receiveStatus, "");
                 pasteArea.classList.add('hidden');
+                hideQrReadNotification();
             });
 
             // ---------- PWA service worker ----------
