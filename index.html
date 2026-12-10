@@ -48,7 +48,18 @@
         li { margin-bottom: 8px; }
         li::marker { color: var(--green); }
         strong { color: var(--text); font-weight: 600; font-family: "JetBrains Mono", monospace; font-size: 0.9em; background: var(--surface); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); }
-        label { display: block; margin: 20px 0 6px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.3px; }
+
+        /* Labels for form fields */
+        label, .field-label {
+            display: block;
+            margin: 20px 0 6px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            letter-spacing: 0.3px;
+        }
+
         input[type="password"], input[type="text"], textarea { width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; font-family: "JetBrains Mono", monospace; font-size: 13px; margin-bottom: 14px; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
         textarea { height: 110px; resize: vertical; line-height: 1.5; }
         input::placeholder, textarea::placeholder { color: #4d5560; }
@@ -146,14 +157,20 @@
                 <textarea id="pqc-publicKey" placeholder="Click 'generate-keypair' to create one..."></textarea>
                 <label for="pqc-privateKey">Private Key (Base64)</label>
                 <textarea id="pqc-privateKey" placeholder="The private key will appear here. Keep it secret."></textarea>
-                <label for="pqc-encapsulateBtnLabel">Encapsulation (creates a shared secret + ciphertext)</label>
+
+                <!-- FIX: was <label for="pqc-encapsulateBtnLabel"> pointing to a non-existent id -->
+                <div class="field-label">Encapsulation (creates a shared secret + ciphertext)</div>
                 <div><button id="pqc-encapsulateBtn">encapsulate</button></div>
+
                 <label for="pqc-cipherText">Ciphertext (Base64, send to recipient)</label>
                 <textarea id="pqc-cipherText" placeholder="The KEM ciphertext will appear here..."></textarea>
                 <label for="pqc-sharedSecretEnc">Shared Secret (Base64, for AES/XChaCha20)</label>
                 <textarea id="pqc-sharedSecretEnc" placeholder="The shared secret will appear here..."></textarea>
-                <label for="pqc-decapsulateBtnLabel">Decapsulation (recover the shared secret)</label>
+
+                <!-- FIX: was <label for="pqc-decapsulateBtnLabel"> pointing to a non-existent id -->
+                <div class="field-label">Decapsulation (recover the shared secret)</div>
                 <div><button id="pqc-decapsulateBtn">decapsulate</button></div>
+
                 <label for="pqc-sharedSecretDec">Recovered Shared Secret (Base64)</label>
                 <textarea id="pqc-sharedSecretDec" placeholder="The recovered shared secret will appear here..."></textarea>
                 <div id="pqc-status" class="status"></div>
@@ -181,12 +198,15 @@
             link.classList.add('active');
         }
 
-        // Open the section from the URL hash (e.g. index.html#RSA)
+        // Open the section from the URL hash (e.g. index.html#RSA) without jumping
         (function () {
             const hash = (location.hash || '').replace('#', '').toUpperCase();
             if (['HOME', 'AES', 'RSA', 'PQC'].includes(hash)) {
                 const link = document.querySelector(`nav a[onclick*="'${hash}'"]`);
                 if (link) mostra(hash, link);
+                // Remove the hash so the browser doesn't try to scroll to a hidden section
+                history.replaceState(null, '', location.pathname + location.search);
+                window.scrollTo(0, 0);
             }
         })();
 
