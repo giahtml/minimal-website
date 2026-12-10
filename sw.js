@@ -1,5 +1,5 @@
 
-const CACHE = 'gianfi-qr-v9';
+const CACHE = 'gianfi-qr-v10';
 
 // Only same-origin assets go in the precache list.
 // CDN assets (fonts) are cached at runtime.
@@ -16,6 +16,8 @@ const PRECACHE = [
   './fonts/fonts.css'
   './inter-latin.woff2'
   '/jetbrains-mono-latin.woff2'
+  './file-crypto.html'
+  './img-crypto.html'
 ];
 
 self.addEventListener('install', (e) => {
