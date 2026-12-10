@@ -1,5 +1,5 @@
 
-const CACHE = 'gianfi-qr-v11';
+const CACHE = 'gianfi-qr-v12';
 
 // Only same-origin assets go in the precache list.
 // CDN assets (fonts) are cached at runtime.
