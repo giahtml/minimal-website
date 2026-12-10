@@ -1,15 +1,18 @@
-const CACHE = 'gianfi-qr-v2';
+
+const CACHE = 'gianfi-qr-v3';
 
 // Only same-origin assets go in the precache list.
-// CDN assets (qrcode-generator, jsQR, fonts) are cached at runtime.
+// CDN assets (fonts) are cached at runtime.
 const PRECACHE = [
   './',
   './index.html',
+  './qr-crypto.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
-  './qrcode.min.js',    
-  './jsQR.min.js'       
+  './icon-512.png',
+  './qrcode.min.js',
+  './jsQR.min.js',
+  './noble-post-quantum.js'
 ];
 
 self.addEventListener('install', (e) => {
