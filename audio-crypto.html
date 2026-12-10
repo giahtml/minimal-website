@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Gianfi Audio Crypto</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Audio Crypto">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link rel="stylesheet" href="./fonts/fonts.css">
+
+    <style>
+        * { box-sizing: border-box; }
+        :root {
+            --bg: #0d1117; --panel: #161b22; --surface: #1c2128; --surface-2: #21262d;
+            --text: #e6edf3; --muted: #7d8590; --green: #3fb950; --green-glow: rgba(63,185,80,0.35);
+            --cyan: #58a6ff; --magenta: #bc8cff; --orange: #f0883e; --border: #30363d;
+        }
+        body {
+            font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+            font-size: 15px; line-height: 1.65;
+            color: var(--text); background: var(--bg);
+            margin: 0; padding: 40px 20px 60px; min-height: 100vh;
+            padding-top: max(40px, env(safe-area-inset-top));
+            padding-bottom: max(60px, env(safe-area-inset-bottom));
+            background-image:
+                radial-gradient(circle at 10% 0%, rgba(88,166,255,0.06) 0%, transparent 40%),
+                radial-gradient(circle at 90% 100%, rgba(188,140,255,0.06) 0%, transparent 40%);
+        }
+        .wrap { max-width: 820px; margin: 0 auto; }
+        header { margin-bottom: 28px; }
+        .site-title {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 30px; font-weight: 700;
+            color: var(--text); margin: 0 0 4px 0; letter-spacing: -0.5px;
+        }
+        .site-title .accent { color: var(--green); }
+        .site-subtitle {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px; color: var(--muted); margin: 0 0 22px 0;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        nav a {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: color 0.15s, background 0.15s, border-color 0.15s;
+        }
+        nav a:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+        nav a.active { color: var(--green); background: var(--surface); border-color: var(--green); box-shadow: 0 0 12px var(--green-glow); }
+
+        main {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 28px 28px;
+        }
+        h2 {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 18px; font-weight: 600; color: var(--text);
+            margin: 0 0 16px 0; letter-spacing: -0.3px;
+        }
+        p { font-family: "Inter", sans-serif; font-size: 14.5px; color: var(--text); margin: 0 0 14px 0; }
+        label, .field-label {
+            display: block; margin: 18px 0 6px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px; font-weight: 500;
+            color: var(--muted); letter-spacing: 0.3px;
+        }
+        input[type="range"] { width: 100%; margin: 8px 0 14px; accent-color: var(--green); }
+        input[type="password"], input[type="text"] {
+            width: 100%;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 11px 14px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 14px;
+            margin-bottom: 14px;
+            transition: all 0.15s;
+        }
+        input::placeholder { color: #4d5560; }
+        input:focus { outline: none; background: var(--surface-2); border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow); }
+        button.action {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 14px; font-weight: 600;
+            background: var(--surface); color: var(--green);
+            border: 1px solid var(--green);
+            border-radius: 6px;
+            padding: 11px 20px;
+            cursor: pointer;
+            margin: 6px 8px 8px 0;
+            transition: all 0.15s;
+        }
+        button.action:hover { background: rgba(63,185,80,0.1); box-shadow: 0 0 16px var(--green-glow); }
+        button.action:active { transform: translateY(1px); }
+        button.action:disabled { opacity: 0.4; cursor: not-allowed; }
+        .status {
+            margin-top: 14px; min-height: 1.6em;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px; color: var(--green);
+        }
+        .status.error { color: #f85149; }
+        .status:empty { min-height: 0; }
+        .hint {
+            font-family: "Inter", sans-serif;
+            font-size: 13px; color: var(--muted);
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            background: var(--surface);
+            border-left: 3px solid var(--cyan);
+            border-radius: 4px;
+        }
+        .pitch-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .pitch-row input[type="range"] { flex: 1; margin: 0; }
+        .pitch-value {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--green);
+            min-width: 50px;
+            text-align: center;
+        }
+        .download-link {
+            display: inline-block;
+            margin-top: 10px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--green);
+            text-decoration: none;
+            padding: 11px 20px;
+            border: 1px solid var(--green);
+            border-radius: 6px;
+            background: var(--surface);
+            transition: background 0.15s;
+        }
+        .download-link:hover { background: rgba(63,185,80,0.1); box-shadow: 0 0 16px var(--green-glow); }
+        .download-link[hidden] { display: none; }
+        footer {
+            margin-top: 32px; padding-top: 20px;
+            border-top: 1px solid var(--border);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px; color: var(--muted);
+            text-align: center;
+        }
+        @media (max-width: 600px) {
+            body { padding: 24px 14px 60px; }
+            main { padding: 22px 18px; }
+            .site-title { font-size: 26px; }
+            button.action { width: 100%; margin-right: 0; }
+            .download-link { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <h1 class="site-title">Gianfi<span class="accent">_</span></h1>
+            <p class="site-subtitle">voice changer · pwa</p>
+
+            <nav>
+                <a href="index.html">HOME</a>
+                <a href="index.html#AES">AES</a>
+                <a href="index.html#RSA">RSA</a>
+                <a href="index.html#PQC">PQC</a>
+                <a href="qr-crypto.html">QR</a>
+                <a href="img-crypto.html">IMG</a>
+                <a href="file-crypto.html">FILE</a>
+                <a href="audio-crypto.html" class="active">AUDIO</a>
+            </nav>
+        </header>
+
+        <main>
+            <h2>Record &amp; change voice</h2>
+            <p class="hint">Record your voice, shift the pitch to make it less recognizable, and download the result. Everything runs in your browser — nothing is uploaded. Pitch shift is a privacy filter, not a guarantee of anonymity: avoid names and personal details in the recording.</p>
+
+            <div>
+                <button class="action" id="recordBtn">Start recording</button>
+                <button class="action" id="stopBtn" disabled>Stop</button>
+            </div>
+
+            <div id="recordStatus" class="status"></div>
+
+            <div id="pitchControls" style="display:none;">
+                <label for="pitchSlider">Pitch shift (semitones)</label>
+                <div class="pitch-row">
+                    <input type="range" id="pitchSlider" min="-12" max="12" value="0" step="1">
+                    <span class="pitch-value" id="pitchValue">0</span>
+                </div>
+
+                <div style="margin-top: 16px;">
+                    <button class="action" id="processBtn">Apply voice change</button>
+                    <button class="action" id="resetBtn">Reset</button>
+                </div>
+
+                <div id="processStatus" class="status"></div>
+
+                <div style="text-align:center; margin-top: 12px;">
+                    <a id="downloadLink" class="download-link" download="voice-changed.webm" hidden>Download voice file</a>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            everything runs in your browser · no server · pitch shift via bungee-pitch-shift
+        </footer>
+    </div>
+
+    <!-- bungee-pitch-shift: self-hosted bundle (no CDN) -->
+    <script type="module">
+        import { BungeePitchShift } from './bungee-pitch-shift.js';
+
+        (function () {
+            const recordBtn = document.getElementById('recordBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const recordStatus = document.getElementById('recordStatus');
+            const pitchControls = document.getElementById('pitchControls');
+            const pitchSlider = document.getElementById('pitchSlider');
+            const pitchValue = document.getElementById('pitchValue');
+            const processBtn = document.getElementById('processBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const processStatus = document.getElementById('processStatus');
+            const downloadLink = document.getElementById('downloadLink');
+
+            let mediaRecorder = null;
+            let recordedChunks = [];
+            let recordedBlob = null;
+            let mediaStream = null;
+            let processedBlobUrl = null;
+
+            function setStatus(el, msg, isError) {
+                el.textContent = msg;
+                el.classList.toggle('error', !!isError);
+            }
+
+            pitchSlider.addEventListener('input', () => {
+                pitchValue.textContent = (pitchSlider.value > 0 ? '+' : '') + pitchSlider.value;
+            });
+
+            recordBtn.addEventListener('click', async () => {
+                try {
+                    setStatus(recordStatus, "Requesting microphone…");
+                    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    recordedChunks = [];
+                    mediaRecorder = new MediaRecorder(mediaStream);
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data.size > 0) recordedChunks.push(e.data);
+                    };
+                    mediaRecorder.onstop = () => {
+                        recordedBlob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                        setStatus(recordStatus, "Recording ready. Choose a pitch shift and apply.");
+                        pitchControls.style.display = 'block';
+                        if (mediaStream) {
+                            mediaStream.getTracks().forEach(t => t.stop());
+                            mediaStream = null;
+                        }
+                    };
+                    mediaRecorder.start();
+                    recordBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    setStatus(recordStatus, "Recording…");
+                } catch (e) {
+                    setStatus(recordStatus, "Microphone error: " + e.message, true);
+                }
+            });
+
+            stopBtn.addEventListener('click', () => {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+                recordBtn.disabled = false;
+                stopBtn.disabled = true;
+            });
+
+            processBtn.addEventListener('click', async () => {
+                if (!recordedBlob) { setStatus(processStatus, "Record something first.", true); return; }
+
+                const pitch = parseInt(pitchSlider.value, 10);
+                if (pitch === 0) {
+                    setStatus(processStatus, "Pitch shift is 0 — no change would be applied.", true);
+                    return;
+                }
+
+                try {
+                    setStatus(processStatus, "Processing audio…");
+                    processBtn.disabled = true;
+
+                    const arrayBuffer = await recordedBlob.arrayBuffer();
+                    const audioContext = new AudioContext();
+                    const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+                    const pitchShift = await BungeePitchShift.create(audioContext, {
+                        workletPath: './bungee-processor-bundled.js',
+                        initialPitch: pitch,
+                        initialSpeed: 1.0,
+                        initialMix: 1.0
+                    });
+
+                    // Render offline: source → pitchShift → destination
+                    const source = audioContext.createBufferSource();
+                    source.buffer = audioBuffer;
+                    source.connect(pitchShift.node);
+                    pitchShift.connect(audioContext.destination);
+                    source.start(0);
+
+                    // Wait for the buffer to finish (approximate)
+                    await new Promise((resolve) => {
+                        source.onended = () => resolve();
+                    });
+
+                    // For the download, we re-render via OfflineAudioContext is complex;
+                    // simpler approach: record the processed output in real time.
+                    // But bungee-pitch-shift also provides OfflineProcessor for batch processing.
+                    // Here we use the live node and capture via MediaRecorder for simplicity.
+
+                    // Alternative: use the worker-based OfflineProcessor (recommended by library)
+                    // For this page, we'll use a simpler real-time capture approach:
+                    // Create a MediaStreamDestination, connect pitchShift to it, and record.
+
+                    // Reset: disconnect and use MediaStreamDestination
+                    pitchShift.disconnect();
+                    const dest = audioContext.createMediaStreamDestination();
+                    pitchShift.connect(dest);
+
+                    const recorder = new MediaRecorder(dest.stream);
+                    const chunks = [];
+                    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+                    recorder.onstop = () => {
+                        const processed = new Blob(chunks, { type: 'audio/webm' });
+                        if (processedBlobUrl) URL.revokeObjectURL(processedBlobUrl);
+                        processedBlobUrl = URL.createObjectURL(processed);
+                        downloadLink.href = processedBlobUrl;
+                        downloadLink.download = 'voice-changed.webm';
+                        downloadLink.hidden = false;
+                        setStatus(processStatus, "Voice changed. Download the file.");
+                        processBtn.disabled = false;
+                        pitchShift.dispose();
+                        audioContext.close();
+                    };
+
+                    const source2 = audioContext.createBufferSource();
+                    source2.buffer = audioBuffer;
+                    source2.connect(pitchShift.node);
+                    recorder.start();
+                    source2.start(0);
+                    source2.onended = () => {
+                        setTimeout(() => recorder.stop(), 100);
+                    };
+
+                } catch (e) {
+                    console.error(e);
+                    setStatus(processStatus, "Processing error: " + e.message, true);
+                    processBtn.disabled = false;
+                }
+            });
+
+            resetBtn.addEventListener('click', () => {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach(t => t.stop());
+                    mediaStream = null;
+                }
+                recordedChunks = [];
+                recordedBlob = null;
+                if (processedBlobUrl) { URL.revokeObjectURL(processedBlobUrl); processedBlobUrl = null; }
+                downloadLink.hidden = true;
+                pitchControls.style.display = 'none';
+                pitchSlider.value = 0;
+                pitchValue.textContent = '0';
+                recordBtn.disabled = false;
+                stopBtn.disabled = true;
+                setStatus(recordStatus, "");
+                setStatus(processStatus, "");
+            });
+        })();
+    </script>
+</body>
+</html>
