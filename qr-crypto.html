@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Gianfi QR Crypto</title>
+    <title>Gianfi Image Crypto</title>
 
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0d1117">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="QR Crypto">
+    <meta name="apple-mobile-web-app-title" content="Image Crypto">
     <link rel="apple-touch-icon" href="icon-192.png">
 
     <link rel="stylesheet" href="./fonts/fonts.css">
@@ -157,68 +157,43 @@
             border-radius: 4px;
         }
 
-        .qr-status {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-            margin: 14px 0 6px;
-            padding: 11px 14px;
+        .img-preview {
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 8px;
-            background: rgba(63, 185, 80, 0.12);
-            border: 1px solid rgba(63, 185, 80, 0.5);
-            font-family: "JetBrains Mono", monospace;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text);
-            animation: qrStatusIn 0.25s ease-out;
-        }
-        .qr-status[hidden] { display: none; }
-        .qr-status-icon {
-            flex: 0 0 auto;
-            width: 20px; height: 20px;
-            margin-top: 1px;
-            color: var(--green);
-        }
-        .qr-status-text { color: var(--text); }
-        @keyframes qrStatusIn {
-            from { opacity: 0; transform: translateY(-4px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .qr-container {
-            margin-top: 20px;
-            padding: 20px;
-            background: #ffffff;
-            border-radius: 10px;
             display: none;
             text-align: center;
         }
-        .qr-container.visible { display: block; }
-        .qr-container img {
-            width: 100%; max-width: 340px; height: auto;
-            image-rendering: pixelated;
+        .img-preview.visible { display: block; }
+        .img-preview img {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 6px;
         }
-        .qr-meta {
+        .img-meta {
             font-family: "JetBrains Mono", monospace;
             font-size: 11px;
-            color: #444;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+        .download-link {
+            display: inline-block;
             margin-top: 10px;
-            word-break: break-all;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--green);
+            text-decoration: none;
+            padding: 9px 18px;
+            border: 1px solid var(--green);
+            border-radius: 6px;
+            background: var(--surface);
+            transition: background 0.15s;
         }
-        .scan-container {
-            margin-top: 16px;
-            border-radius: 10px;
-            overflow: hidden;
-            background: #000;
-            display: none;
-            position: relative;
-        }
-        .scan-container.visible { display: block; }
-        .scan-container video {
-            width: 100%; display: block;
-            max-height: 60vh;
-            object-fit: cover;
-        }
+        .download-link:hover { background: rgba(63,185,80,0.1); }
+
         .hidden { display: none !important; }
         .pane { display: none; }
         .pane.active { display: block; }
@@ -241,116 +216,93 @@
     <div class="wrap">
         <header>
             <h1 class="site-title">Gianfi<span class="accent">_</span></h1>
-            <p class="site-subtitle">qr messenger · pwa</p>
+            <p class="site-subtitle">image messenger · pwa</p>
 
             <nav>
                 <a href="index.html">HOME</a>
                 <a href="index.html#AES">AES</a>
                 <a href="index.html#RSA">RSA</a>
                 <a href="index.html#PQC">PQC</a>
-                <a href="qr-crypto.html" class="active">QR</a>
-                <a href="img-crypto.html">IMG</a>
+                <a href="qr-crypto.html">QR</a>
+                <a href="img-crypto.html" class="active">IMG</a>
                 <a href="file-crypto.html">FILE</a>
             </nav>
         </header>
 
         <div class="tabs">
-            <button id="tabSend" class="active">SEND</button>
-            <button id="tabReceive">RECEIVE</button>
+            <button id="tabHide" class="active">HIDE</button>
+            <button id="tabReveal">REVEAL</button>
         </div>
 
         <main>
-            <div id="paneSend" class="pane active">
-                <h2>Encrypt &amp; generate QR</h2>
-                <p class="hint">Type a message and a password. Share the QR with the recipient. They will need the same password to decrypt.</p>
+            <div id="paneHide" class="pane active">
+                <h2>Hide message in image</h2>
+                <p class="hint">Choose a cover image (PNG recommended), type a message and a password. The output PNG looks like the original photo but contains the encrypted payload hidden in the least significant bits of the pixels.</p>
 
-                <label for="plaintext">Message</label>
-                <textarea id="plaintext" placeholder="Type the secret message..."></textarea>
+                <label for="coverFile">Cover image (PNG preferred)</label>
+                <input type="file" id="coverFile" accept="image/png,image/*">
 
-                <label for="passwordEnc">Password</label>
-                <input type="password" id="passwordEnc" placeholder="Enter a strong password" autocomplete="off">
-
-                <div>
-                    <button class="action" id="encryptBtn">Encrypt &amp; generate QR</button>
-                    <button class="action" id="clearBtn">Clear</button>
+                <div id="coverPreview" class="img-preview">
+                    <img id="coverImg" alt="Cover preview">
+                    <div class="img-meta" id="coverMeta"></div>
                 </div>
 
-                <div id="sendStatus" class="status"></div>
+                <label for="hideMessage">Message</label>
+                <textarea id="hideMessage" placeholder="Type the secret message to hide..."></textarea>
 
-                <div id="qrContainer" class="qr-container">
-                    <div id="qrOutput"></div>
-                    <div class="qr-meta" id="qrMeta"></div>
+                <label for="hidePassword">Password</label>
+                <input type="password" id="hidePassword" placeholder="Enter a strong password" autocomplete="off">
+
+                <div>
+                    <button class="action" id="hideBtn">Hide &amp; generate image</button>
+                    <button class="action" id="hideClearBtn">Clear</button>
+                </div>
+
+                <div id="hideStatus" class="status"></div>
+
+                <div id="outputPreview" class="img-preview">
+                    <img id="outputImg" alt="Stego image preview">
+                    <div class="img-meta" id="outputMeta"></div>
+                    <a id="downloadLink" class="download-link" download="stego-image.png">Download PNG</a>
                 </div>
             </div>
 
-            <div id="paneReceive" class="pane">
-                <h2>Scan QR &amp; decrypt</h2>
-                <p class="hint">Scan the QR with your camera, load a saved image, or paste the payload manually. Then enter the password to decrypt.</p>
+            <div id="paneReveal" class="pane">
+                <h2>Reveal message from image</h2>
+                <p class="hint">Load a PNG generated by this tool, enter the password used to hide the message. Only the original password can decrypt the payload.</p>
+
+                <label for="stegoFile">Stego image (PNG)</label>
+                <input type="file" id="stegoFile" accept="image/png,image/*">
+
+                <div id="stegoPreview" class="img-preview">
+                    <img id="stegoImg" alt="Stego image preview">
+                    <div class="img-meta" id="stegoMeta"></div>
+                </div>
+
+                <label for="revealPassword">Password</label>
+                <input type="password" id="revealPassword" placeholder="Enter the password used to hide" autocomplete="off">
 
                 <div>
-                    <button class="action" id="scanBtn">Scan QR with camera</button>
-                    <button class="action" id="loadImageBtn">Load QR image from gallery</button>
-                    <button class="action" id="pasteBtn">Paste payload manually</button>
-                </div>
-                <input type="file" id="qrFileInput" accept="image/*" class="hidden">
-
-                <div id="scanContainer" class="scan-container">
-                    <video id="scanVideo" autoplay muted playsinline></video>
+                    <button class="action" id="revealBtn">Reveal message</button>
+                    <button class="action" id="revealClearBtn">Clear</button>
                 </div>
 
-                <div id="pasteArea" class="hidden">
-                    <label for="payloadIn">Encrypted payload (Base64)</label>
-                    <textarea id="payloadIn" placeholder="Paste the encrypted payload here..."></textarea>
-                </div>
+                <label for="revealedMessage">Revealed message</label>
+                <textarea id="revealedMessage" placeholder="The revealed message will appear here..." readonly></textarea>
 
-                <div id="qrReadStatus" class="qr-status" hidden>
-                    <svg class="qr-status-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                        <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span class="qr-status-text">QR code read and imported successfully. You can now enter the password to decrypt the message.</span>
-                </div>
-
-                <label for="passwordDec">Password</label>
-                <input type="password" id="passwordDec" placeholder="Enter the same password used to encrypt" autocomplete="off">
-
-                <div>
-                    <button class="action" id="decryptBtn">Decrypt</button>
-                    <button class="action" id="resetReceiveBtn">Reset</button>
-                </div>
-
-                <label for="decrypted">Decrypted message</label>
-                <textarea id="decrypted" placeholder="The decrypted message will appear here..." readonly></textarea>
-
-                <div id="receiveStatus" class="status"></div>
+                <div id="revealStatus" class="status"></div>
             </div>
         </main>
 
         <footer>
-            everything runs in your browser · no server · aes-256-gcm
+            everything runs in your browser · no server · aes-256-gcm + lsb steganography
         </footer>
     </div>
-
-    <script src="qrcode.min.js"></script>
-    <script src="jsQR.min.js"></script>
 
     <script>
         (function () {
             const encoder = new TextEncoder();
             const decoder = new TextDecoder();
-
-            function bufToBase64(buf) {
-                const bytes = new Uint8Array(buf);
-                let binary = '';
-                for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-                return btoa(binary);
-            }
-            function base64ToBuf(b64) {
-                const bin = atob(b64);
-                const bytes = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                return bytes.buffer;
-            }
 
             const VERSION = 1;
             const PBKDF2_ITERS = 250000;
@@ -397,258 +349,304 @@
                 return decoder.decode(pt);
             }
 
-            const tabSend = document.getElementById('tabSend');
-            const tabReceive = document.getElementById('tabReceive');
-            const paneSend = document.getElementById('paneSend');
-            const paneReceive = document.getElementById('paneReceive');
+            function embedLSB(imageData, payloadBytes) {
+                const MAGIC = [0x47, 0x49, 0x4D, 0x47];
+                const header = new Uint8Array(8);
+                header.set(MAGIC, 0);
+                const len = payloadBytes.length;
+                header[4] = (len >>> 24) & 0xFF;
+                header[5] = (len >>> 16) & 0xFF;
+                header[6] = (len >>> 8) & 0xFF;
+                header[7] = len & 0xFF;
 
-            tabSend.addEventListener('click', () => {
-                tabSend.classList.add('active');
-                tabReceive.classList.remove('active');
-                paneSend.classList.add('active');
-                paneReceive.classList.remove('active');
-                stopScan();
-            });
-            tabReceive.addEventListener('click', () => {
-                tabReceive.classList.add('active');
-                tabSend.classList.remove('active');
-                paneReceive.classList.add('active');
-                paneSend.classList.remove('active');
-            });
+                const full = new Uint8Array(header.length + payloadBytes.length);
+                full.set(header, 0);
+                full.set(payloadBytes, header.length);
 
-            const plaintextEl = document.getElementById('plaintext');
-            const passwordEncEl = document.getElementById('passwordEnc');
-            const encryptBtn = document.getElementById('encryptBtn');
-            const clearBtn = document.getElementById('clearBtn');
-            const sendStatus = document.getElementById('sendStatus');
-            const qrContainer = document.getElementById('qrContainer');
-            const qrOutput = document.getElementById('qrOutput');
-            const qrMeta = document.getElementById('qrMeta');
+                const bits = new Uint8Array(full.length * 8);
+                for (let i = 0; i < full.length; i++) {
+                    const b = full[i];
+                    for (let j = 0; j < 8; j++) bits[i * 8 + j] = (b >> (7 - j)) & 1;
+                }
+
+                const data = imageData.data;
+                const channelsAvailable = Math.floor(data.length / 4) * 3;
+                if (bits.length > channelsAvailable) {
+                    throw new Error("Image too small. Use a larger cover image or a shorter message.");
+                }
+
+                let bitIndex = 0;
+                for (let i = 0; i < data.length && bitIndex < bits.length; i += 4) {
+                    data[i] = (data[i] & 0xFE) | bits[bitIndex++];
+                    if (bitIndex >= bits.length) break;
+                    data[i + 1] = (data[i + 1] & 0xFE) | bits[bitIndex++];
+                    if (bitIndex >= bits.length) break;
+                    data[i + 2] = (data[i + 2] & 0xFE) | bits[bitIndex++];
+                }
+                return imageData;
+            }
+
+            function extractLSB(imageData) {
+                const data = imageData.data;
+                const channelsAvailable = Math.floor(data.length / 4) * 3;
+
+                const headerBits = [];
+                for (let i = 0; i < data.length && headerBits.length < 64; i += 4) {
+                    headerBits.push(data[i] & 1);
+                    if (headerBits.length >= 64) break;
+                    headerBits.push(data[i + 1] & 1);
+                    if (headerBits.length >= 64) break;
+                    headerBits.push(data[i + 2] & 1);
+                }
+                if (headerBits.length < 64) throw new Error("Not a valid stego image.");
+
+                const headerBytes = new Uint8Array(8);
+                for (let i = 0; i < 8; i++) {
+                    let b = 0;
+                    for (let j = 0; j < 8; j++) b = (b << 1) | headerBits[i * 8 + j];
+                    headerBytes[i] = b;
+                }
+
+                if (headerBytes[0] !== 0x47 || headerBytes[1] !== 0x49 ||
+                    headerBytes[2] !== 0x4D || headerBytes[3] !== 0x47) {
+                    throw new Error("Not a valid stego image (magic bytes mismatch).");
+                }
+
+                const payloadLen =
+                    (headerBytes[4] << 24) | (headerBytes[5] << 16) |
+                    (headerBytes[6] << 8) | headerBytes[7];
+
+                const totalBitsNeeded = (8 + payloadLen) * 8;
+                if (totalBitsNeeded > channelsAvailable) throw new Error("Corrupted image or invalid payload length.");
+
+                const allBits = [];
+                for (let i = 0; i < data.length && allBits.length < totalBitsNeeded; i += 4) {
+                    allBits.push(data[i] & 1);
+                    if (allBits.length >= totalBitsNeeded) break;
+                    allBits.push(data[i + 1] & 1);
+                    if (allBits.length >= totalBitsNeeded) break;
+                    allBits.push(data[i + 2] & 1);
+                }
+
+                const payloadBytes = new Uint8Array(payloadLen);
+                for (let i = 0; i < payloadLen; i++) {
+                    let b = 0;
+                    const base = (8 + i) * 8;
+                    for (let j = 0; j < 8; j++) b = (b << 1) | allBits[base + j];
+                    payloadBytes[i] = b;
+                }
+                return payloadBytes;
+            }
+
+            function loadImageToCanvas(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = img.naturalWidth;
+                            canvas.height = img.naturalHeight;
+                            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                            ctx.drawImage(img, 0, 0);
+                            resolve({ canvas, img, width: img.naturalWidth, height: img.naturalHeight });
+                        };
+                        img.onerror = () => reject(new Error("Could not load image."));
+                        img.src = e.target.result;
+                    };
+                    reader.onerror = () => reject(new Error("Could not read file."));
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function canvasToPngBlob(canvas) {
+                return new Promise((resolve, reject) => {
+                    canvas.toBlob((blob) => {
+                        if (blob) resolve(blob);
+                        else reject(new Error("Could not generate PNG."));
+                    }, 'image/png');
+                });
+            }
+
+            const tabHide = document.getElementById('tabHide');
+            const tabReveal = document.getElementById('tabReveal');
+            const paneHide = document.getElementById('paneHide');
+            const paneReveal = document.getElementById('paneReveal');
+
+            tabHide.addEventListener('click', () => {
+                tabHide.classList.add('active');
+                tabReveal.classList.remove('active');
+                paneHide.classList.add('active');
+                paneReveal.classList.remove('active');
+            });
+            tabReveal.addEventListener('click', () => {
+                tabReveal.classList.add('active');
+                tabHide.classList.remove('active');
+                paneReveal.classList.add('active');
+                paneHide.classList.remove('active');
+            });
 
             function setStatus(el, msg, isError) {
                 el.textContent = msg;
                 el.classList.toggle('error', !!isError);
             }
 
-            function renderQR(text) {
-                let qr = null;
-                try {
-                    qr = qrcode(0, 'M');
-                    qr.addData(text);
-                    qr.make();
-                } catch (e) {
-                    let ok = false;
-                    for (let v = 1; v <= 40; v++) {
-                        try {
-                            qr = qrcode(v, 'L');
-                            qr.addData(text);
-                            qr.make();
-                            ok = true;
-                            break;
-                        } catch (err) {}
-                    }
-                    if (!ok) throw new Error("Payload too large for any QR version.");
-                }
-                qrOutput.innerHTML = qr.createImgTag(6, 8);
-                const img = qrOutput.querySelector('img');
-                if (img) img.alt = "Encrypted payload QR";
-                return qr;
-            }
+            const coverFile = document.getElementById('coverFile');
+            const coverPreview = document.getElementById('coverPreview');
+            const coverImg = document.getElementById('coverImg');
+            const coverMeta = document.getElementById('coverMeta');
+            const hideMessage = document.getElementById('hideMessage');
+            const hidePassword = document.getElementById('hidePassword');
+            const hideBtn = document.getElementById('hideBtn');
+            const hideClearBtn = document.getElementById('hideClearBtn');
+            const hideStatus = document.getElementById('hideStatus');
+            const outputPreview = document.getElementById('outputPreview');
+            const outputImg = document.getElementById('outputImg');
+            const outputMeta = document.getElementById('outputMeta');
+            const downloadLink = document.getElementById('downloadLink');
 
-            encryptBtn.addEventListener('click', async () => {
-                const message = plaintextEl.value;
-                const password = passwordEncEl.value;
+            let coverCanvas = null;
+            let outputBlobUrl = null;
 
-                if (!message) { setStatus(sendStatus, "Type a message to encrypt.", true); return; }
-                if (!password) { setStatus(sendStatus, "Enter a password.", true); return; }
-
-                try {
-                    setStatus(sendStatus, "Encrypting…");
-                    encryptBtn.disabled = true;
-                    const payload = await encryptMessage(message, password);
-                    const b64 = bufToBase64(payload);
-                    const qr = renderQR(b64);
-                    qrContainer.classList.add('visible');
-                    qrMeta.textContent =
-                        "Payload: " + b64.length + " chars · " +
-                        "QR: " + qr.getModuleCount() + "×" + qr.getModuleCount() + " modules · " +
-                        "AES-256-GCM · PBKDF2-SHA256 (" + (PBKDF2_ITERS/1000) + "k iters)";
-                    setStatus(sendStatus, "Encrypted. Show this QR to the recipient.");
-                } catch (e) {
-                    console.error(e);
-                    setStatus(sendStatus, "Encryption error: " + e.message, true);
-                    qrContainer.classList.remove('visible');
-                } finally {
-                    encryptBtn.disabled = false;
-                }
-            });
-
-            clearBtn.addEventListener('click', () => {
-                plaintextEl.value = "";
-                passwordEncEl.value = "";
-                qrContainer.classList.remove('visible');
-                qrOutput.innerHTML = "";
-                qrMeta.textContent = "";
-                setStatus(sendStatus, "");
-            });
-
-            const scanBtn = document.getElementById('scanBtn');
-            const loadImageBtn = document.getElementById('loadImageBtn');
-            const qrFileInput = document.getElementById('qrFileInput');
-            const pasteBtn = document.getElementById('pasteBtn');
-            const scanContainer = document.getElementById('scanContainer');
-            const scanVideo = document.getElementById('scanVideo');
-            const pasteArea = document.getElementById('pasteArea');
-            const payloadIn = document.getElementById('payloadIn');
-            const passwordDecEl = document.getElementById('passwordDec');
-            const decryptBtn = document.getElementById('decryptBtn');
-            const resetReceiveBtn = document.getElementById('resetReceiveBtn');
-            const decryptedEl = document.getElementById('decrypted');
-            const receiveStatus = document.getElementById('receiveStatus');
-            const qrReadStatus = document.getElementById('qrReadStatus');
-
-            function showQrReadNotification() {
-                qrReadStatus.hidden = false;
-                qrReadStatus.style.animation = 'none';
-                void qrReadStatus.offsetWidth;
-                qrReadStatus.style.animation = '';
-            }
-            function hideQrReadNotification() {
-                qrReadStatus.hidden = true;
-            }
-
-            pasteBtn.addEventListener('click', () => {
-                pasteArea.classList.toggle('hidden');
-                if (!pasteArea.classList.contains('hidden')) payloadIn.focus();
-            });
-
-            loadImageBtn.addEventListener('click', () => {
-                qrFileInput.click();
-            });
-
-            qrFileInput.addEventListener('change', (e) => {
+            coverFile.addEventListener('change', async (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
 
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                    ctx.drawImage(img, 0, 0);
-                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    const code = jsQR(imageData.data, imageData.width, imageData.height);
-                    if (code && code.data) {
-                        payloadIn.value = code.data;
-                        setStatus(receiveStatus, "");
-                        showQrReadNotification();
-                    } else {
-                        hideQrReadNotification();
-                        setStatus(receiveStatus, "No QR code found in the image.", true);
-                    }
-                };
-                img.onerror = () => {
-                    hideQrReadNotification();
-                    setStatus(receiveStatus, "Could not read the image file.", true);
-                };
-                img.src = URL.createObjectURL(file);
-                qrFileInput.value = "";
+                try {
+                    const { canvas, width, height } = await loadImageToCanvas(file);
+                    coverCanvas = canvas;
+                    coverImg.src = canvas.toDataURL('image/png');
+                    coverPreview.classList.add('visible');
+                    const capacity = Math.floor((width * height * 3) / 8) - 8;
+                    coverMeta.textContent = `${width}×${height} px · capacity ~${(capacity / 1024).toFixed(1)} KB`;
+                    setStatus(hideStatus, "");
+                } catch (err) {
+                    setStatus(hideStatus, err.message, true);
+                    coverPreview.classList.remove('visible');
+                }
+                coverFile.value = "";
             });
 
-            let scanStream = null;
-            let scanning = false;
-
-            scanBtn.addEventListener('click', async () => {
-                if (scanning) { stopScan(); return; }
-
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    setStatus(receiveStatus, "Camera not available in this browser.", true);
-                    return;
-                }
+            hideBtn.addEventListener('click', async () => {
+                if (!coverCanvas) { setStatus(hideStatus, "Choose a cover image first.", true); return; }
+                const message = hideMessage.value;
+                const password = hidePassword.value;
+                if (!message) { setStatus(hideStatus, "Type a message to hide.", true); return; }
+                if (!password) { setStatus(hideStatus, "Enter a password.", true); return; }
 
                 try {
-                    scanContainer.classList.add('visible');
-                    scanBtn.textContent = "Stop camera";
-                    scanStream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: 'environment' },
-                        audio: false
-                    });
-                    scanVideo.srcObject = scanStream;
-                    await scanVideo.play();
-                    scanning = true;
+                    setStatus(hideStatus, "Encrypting and embedding…");
+                    hideBtn.disabled = true;
 
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    const payload = await encryptMessage(message, password);
 
-                    function tick() {
-                        if (!scanning) return;
-                        if (scanVideo.readyState === scanVideo.HAVE_ENOUGH_DATA) {
-                            canvas.width = scanVideo.videoWidth;
-                            canvas.height = scanVideo.videoHeight;
-                            ctx.drawImage(scanVideo, 0, 0, canvas.width, canvas.height);
-                            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                            const code = jsQR(imageData.data, imageData.width, imageData.height);
-                            if (code && code.data) {
-                                payloadIn.value = code.data;
-                                setStatus(receiveStatus, "");
-                                showQrReadNotification();
-                                stopScan();
-                                return;
-                            }
-                        }
-                        requestAnimationFrame(tick);
-                    }
-                    requestAnimationFrame(tick);
-                } catch (e) {
-                    console.error(e);
-                    setStatus(receiveStatus, "Camera error: " + e.message, true);
-                    stopScan();
-                }
-            });
+                    const workCanvas = document.createElement('canvas');
+                    workCanvas.width = coverCanvas.width;
+                    workCanvas.height = coverCanvas.height;
+                    const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+                    workCtx.drawImage(coverCanvas, 0, 0);
+                    const imageData = workCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
 
-            function stopScan() {
-                scanning = false;
-                if (scanStream) {
-                    scanStream.getTracks().forEach(t => t.stop());
-                    scanStream = null;
-                }
-                scanVideo.srcObject = null;
-                scanContainer.classList.remove('visible');
-                scanBtn.textContent = "Scan QR with camera";
-            }
+                    embedLSB(imageData, payload);
+                    workCtx.putImageData(imageData, 0, 0);
 
-            decryptBtn.addEventListener('click', async () => {
-                const b64 = payloadIn.value.trim();
-                const password = passwordDecEl.value;
+                    const blob = await canvasToPngBlob(workCanvas);
+                    if (outputBlobUrl) URL.revokeObjectURL(outputBlobUrl);
+                    outputBlobUrl = URL.createObjectURL(blob);
 
-                if (!b64) { setStatus(receiveStatus, "Scan a QR or paste a payload first.", true); return; }
-                if (!password) { setStatus(receiveStatus, "Enter the password.", true); return; }
+                    outputImg.src = outputBlobUrl;
+                    outputPreview.classList.add('visible');
+                    downloadLink.href = outputBlobUrl;
+                    downloadLink.download = 'stego-image.png';
+                    outputMeta.textContent = `PNG generated · ${(blob.size / 1024).toFixed(1)} KB · payload ${payload.length} bytes hidden`;
 
-                try {
-                    setStatus(receiveStatus, "Decrypting…");
-                    decryptBtn.disabled = true;
-                    const payloadBytes = new Uint8Array(base64ToBuf(b64));
-                    const message = await decryptPayload(payloadBytes, password);
-                    decryptedEl.value = message;
-                    setStatus(receiveStatus, "Decrypted successfully.");
-                    hideQrReadNotification();
-                } catch (e) {
-                    console.error(e);
-                    setStatus(receiveStatus, "Wrong password or corrupted payload.", true);
+                    setStatus(hideStatus, "Image generated. Download the PNG and share it.");
+                } catch (err) {
+                    console.error(err);
+                    setStatus(hideStatus, "Error: " + err.message, true);
+                    outputPreview.classList.remove('visible');
                 } finally {
-                    decryptBtn.disabled = false;
+                    hideBtn.disabled = false;
                 }
             });
 
-            resetReceiveBtn.addEventListener('click', () => {
-                stopScan();
-                payloadIn.value = "";
-                passwordDecEl.value = "";
-                decryptedEl.value = "";
-                setStatus(receiveStatus, "");
-                pasteArea.classList.add('hidden');
-                hideQrReadNotification();
+            hideClearBtn.addEventListener('click', () => {
+                coverFile.value = "";
+                coverCanvas = null;
+                coverPreview.classList.remove('visible');
+                hideMessage.value = "";
+                hidePassword.value = "";
+                outputPreview.classList.remove('visible');
+                if (outputBlobUrl) { URL.revokeObjectURL(outputBlobUrl); outputBlobUrl = null; }
+                setStatus(hideStatus, "");
+            });
+
+            const stegoFile = document.getElementById('stegoFile');
+            const stegoPreview = document.getElementById('stegoPreview');
+            const stegoImg = document.getElementById('stegoImg');
+            const stegoMeta = document.getElementById('stegoMeta');
+            const revealPassword = document.getElementById('revealPassword');
+            const revealBtn = document.getElementById('revealBtn');
+            const revealClearBtn = document.getElementById('revealClearBtn');
+            const revealedMessage = document.getElementById('revealedMessage');
+            const revealStatus = document.getElementById('revealStatus');
+
+            let stegoCanvas = null;
+
+            stegoFile.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                try {
+                    const { canvas, width, height } = await loadImageToCanvas(file);
+                    stegoCanvas = canvas;
+                    stegoImg.src = canvas.toDataURL('image/png');
+                    stegoPreview.classList.add('visible');
+                    stegoMeta.textContent = `${width}×${height} px · ${file.name}`;
+                    setStatus(revealStatus, "");
+                } catch (err) {
+                    setStatus(revealStatus, err.message, true);
+                    stegoPreview.classList.remove('visible');
+                }
+                stegoFile.value = "";
+            });
+
+            revealBtn.addEventListener('click', async () => {
+                if (!stegoCanvas) { setStatus(revealStatus, "Load a stego image first.", true); return; }
+                const password = revealPassword.value;
+                if (!password) { setStatus(revealStatus, "Enter the password.", true); return; }
+
+                try {
+                    setStatus(revealStatus, "Extracting and decrypting…");
+                    revealBtn.disabled = true;
+
+                    const ctx = stegoCanvas.getContext('2d', { willReadFrequently: true });
+                    const imageData = ctx.getImageData(0, 0, stegoCanvas.width, stegoCanvas.height);
+                    const payload = extractLSB(imageData);
+                    const message = await decryptPayload(payload, password);
+                    revealedMessage.value = message;
+                    setStatus(revealStatus, "Message revealed successfully.");
+                } catch (err) {
+                    console.error(err);
+                    if (err.message.includes("magic") || err.message.includes("valid stego")) {
+                        setStatus(revealStatus, "This image does not contain a hidden message.", true);
+                    } else if (err.name === "OperationError") {
+                        setStatus(revealStatus, "Wrong password or corrupted payload.", true);
+                    } else {
+                        setStatus(revealStatus, "Error: " + err.message, true);
+                    }
+                } finally {
+                    revealBtn.disabled = false;
+                }
+            });
+
+            revealClearBtn.addEventListener('click', () => {
+                stegoFile.value = "";
+                stegoCanvas = null;
+                stegoPreview.classList.remove('visible');
+                revealPassword.value = "";
+                revealedMessage.value = "";
+                setStatus(revealStatus, "");
             });
 
             if ('serviceWorker' in navigator) {
