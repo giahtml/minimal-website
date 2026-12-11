@@ -1,4 +1,4 @@
-const CACHE = 'gianfi-qr-v13';
+const CACHE = 'gianfi-qr-v14';
 
 const PRECACHE = [
   './',
