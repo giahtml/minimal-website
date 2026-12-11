@@ -1,6 +1,5 @@
-const CACHE = 'gianfi-qr-v23';
+const CACHE = 'gianfi-qr-v13';
 
-// Only same-origin assets go in the precache list.
 const PRECACHE = [
   './',
   './index.html',
@@ -37,7 +36,6 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-
   e.respondWith(
     caches.match(req).then(hit => {
       if (hit) return hit;
