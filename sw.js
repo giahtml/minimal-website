@@ -1,4 +1,4 @@
-const CACHE = 'gianfi-qr-v22';
+const CACHE = 'gianfi-qr-v23';
 
 // Only same-origin assets go in the precache list.
 const PRECACHE = [
