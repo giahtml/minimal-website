@@ -46,7 +46,6 @@
             font-size: 13px; color: var(--muted); margin: 0 0 22px 0;
         }
 
-        /* ===== Shared navbar ===== */
         nav {
             display: flex;
             flex-wrap: wrap;
@@ -158,7 +157,6 @@
             border-radius: 4px;
         }
 
-        /* ===== QR READ NOTIFICATION (above the password box) ===== */
         .qr-status {
             display: flex;
             align-items: flex-start;
@@ -246,14 +244,14 @@
             <p class="site-subtitle">qr messenger · pwa</p>
 
             <nav>
-    <a href="index.html">HOME</a>
-    <a href="index.html#AES">AES</a>
-    <a href="index.html#RSA">RSA</a>
-    <a href="index.html#PQC">PQC</a>
-    <a href="qr-crypto.html" class="active">QR</a>
-    <a href="img-crypto.html">IMG</a>
-    <a href="file-crypto.html">FILE</a>
-</nav>
+                <a href="index.html">HOME</a>
+                <a href="index.html#AES">AES</a>
+                <a href="index.html#RSA">RSA</a>
+                <a href="index.html#PQC">PQC</a>
+                <a href="qr-crypto.html" class="active">QR</a>
+                <a href="img-crypto.html">IMG</a>
+                <a href="file-crypto.html">FILE</a>
+            </nav>
         </header>
 
         <div class="tabs">
@@ -262,7 +260,6 @@
         </div>
 
         <main>
-            <!-- ================= SEND ================= -->
             <div id="paneSend" class="pane active">
                 <h2>Encrypt &amp; generate QR</h2>
                 <p class="hint">Type a message and a password. Share the QR with the recipient. They will need the same password to decrypt.</p>
@@ -286,7 +283,6 @@
                 </div>
             </div>
 
-            <!-- ================= RECEIVE ================= -->
             <div id="paneReceive" class="pane">
                 <h2>Scan QR &amp; decrypt</h2>
                 <p class="hint">Scan the QR with your camera, load a saved image, or paste the payload manually. Then enter the password to decrypt.</p>
@@ -307,7 +303,6 @@
                     <textarea id="payloadIn" placeholder="Paste the encrypted payload here..."></textarea>
                 </div>
 
-                <!-- ===== QR READ NOTIFICATION (above the password box) ===== -->
                 <div id="qrReadStatus" class="qr-status" hidden>
                     <svg class="qr-status-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                         <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -336,7 +331,6 @@
         </footer>
     </div>
 
-    <!-- Libraries (self-hosted, no CDN) -->
     <script src="qrcode.min.js"></script>
     <script src="jsQR.min.js"></script>
 
@@ -345,7 +339,6 @@
             const encoder = new TextEncoder();
             const decoder = new TextDecoder();
 
-            // ---------- Base64 helpers ----------
             function bufToBase64(buf) {
                 const bytes = new Uint8Array(buf);
                 let binary = '';
@@ -359,7 +352,6 @@
                 return bytes.buffer;
             }
 
-            // ---------- Crypto (AES-256-GCM + PBKDF2-SHA256) ----------
             const VERSION = 1;
             const PBKDF2_ITERS = 250000;
 
@@ -405,7 +397,6 @@
                 return decoder.decode(pt);
             }
 
-            // ---------- Tab switching ----------
             const tabSend = document.getElementById('tabSend');
             const tabReceive = document.getElementById('tabReceive');
             const paneSend = document.getElementById('paneSend');
@@ -425,7 +416,6 @@
                 paneSend.classList.remove('active');
             });
 
-            // ---------- SEND ----------
             const plaintextEl = document.getElementById('plaintext');
             const passwordEncEl = document.getElementById('passwordEnc');
             const encryptBtn = document.getElementById('encryptBtn');
@@ -502,7 +492,6 @@
                 setStatus(sendStatus, "");
             });
 
-            // ---------- RECEIVE ----------
             const scanBtn = document.getElementById('scanBtn');
             const loadImageBtn = document.getElementById('loadImageBtn');
             const qrFileInput = document.getElementById('qrFileInput');
@@ -662,7 +651,6 @@
                 hideQrReadNotification();
             });
 
-            // ---------- PWA service worker ----------
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration failed', err));
             }
