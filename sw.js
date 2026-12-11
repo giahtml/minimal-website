@@ -1,23 +1,21 @@
-
-const CACHE = 'gianfi-qr-v18';
+const CACHE = 'gianfi-qr-v22';
 
 // Only same-origin assets go in the precache list.
-// CDN assets (fonts) are cached at runtime.
 const PRECACHE = [
   './',
   './index.html',
   './qr-crypto.html',
+  './img-crypto.html',
+  './file-crypto.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './qrcode.min.js',
   './jsQR.min.js',
-  './noble-mlkem.js'
-  './fonts/fonts.css'
-  './inter-latin.woff2'
-  '/jetbrains-mono-latin.woff2'
-  './file-crypto.html'
-  './img-crypto.html'
+  './noble-mlkem.js',
+  './fonts/fonts.css',
+  './fonts/inter-latin.woff2',
+  './fonts/jetbrains-mono-latin.woff2'
 ];
 
 self.addEventListener('install', (e) => {
@@ -38,15 +36,12 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-
-  // Only handle GET
   if (req.method !== 'GET') return;
 
   e.respondWith(
     caches.match(req).then(hit => {
       if (hit) return hit;
       return fetch(req).then(res => {
-        // Cache successful responses (including CDN assets)
         if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(CACHE).then(c => c.put(req, clone)).catch(() => {});
