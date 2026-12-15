@@ -1,8 +1,5 @@
 <div align="center">
-
-# `gianfi_`
-
-### crypto.tools — client-side cryptography, zero server, zero tracking
+Client-side cryptography, zero server, zero tracking
 
 [![server](https://img.shields.io/badge/server-none-3fb950?style=for-the-badge)](#)
 [![cdn](https://img.shields.io/badge/cdn-none-3fb950?style=for-the-badge)](#)
