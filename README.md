@@ -65,26 +65,12 @@ Most crypto tools ask you to trust a server. This one doesn't. Everything runs i
 ├── icon-192.png
 └── icon-512.png
 
+
 ## Threat model
 
 **What this protects against:** network sniffing (nothing is sent), server-side data collection (there is no server), passive surveillance of the encrypted payload (AES-256-GCM), payload tampering (GCM auth tag), password brute-force (PBKDF2, 250k+ iterations).
 
 **What this does NOT protect against:** a compromised device (keylogger, malware), a weak password, forgetting your password (no recovery, by design), metadata leakage (the filename in `.enc` header is plaintext), and the fact that steganography is not anonymity — it hides the payload, not the fact that you are using the tool.
 
-## Run locally
 
-```bash
-git clone https://github.com/giahtml/minimal-website
-cd minimal-website
-npx serve .
-# open http://localhost:3000Service Worker requires localhost or HTTPS. GitHub Pages gives you HTTPS for free.
-
-Philosophy
-text
-small     > big
-local     > remote
-auditable > convenient
-offline   > online
-math      > trust
-<div align="center">
 
