@@ -1,10 +1,6 @@
 <div align="center">
 Client-side cryptography, zero server, zero tracking
 
-[![server](https://img.shields.io/badge/server-none-3fb950?style=for-the-badge)](#)
-[![cdn](https://img.shields.io/badge/cdn-none-3fb950?style=for-the-badge)](#)
-[![pwa](https://img.shields.io/badge/pwa-ready-58a6ff?style=for-the-badge)](#)
-[![license](https://img.shields.io/badge/license-MIT-bc8cff?style=for-the-badge)](#)
 
 **Encrypt text, QR codes, images and files — entirely inside your browser.**
 
